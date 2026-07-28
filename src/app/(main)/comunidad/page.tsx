@@ -16,7 +16,7 @@ export default async function ComunidadPage() {
     <div className="max-w-4xl mx-auto px-6 py-12">
       <div className="mb-10">
         <span className="badge badge-teal mb-3">Hub de la Tribu</span>
-        <h1 className="text-4xl md:text-5xl font-black text-navy tracking-tight">Comunidad</h1>
+        <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight">Comunidad</h1>
         <p className="text-gray3tt text-lg mt-3">
           Debates, análisis técnico y espacio de encuentro para toda la tribu del volleyball.
         </p>
@@ -33,7 +33,7 @@ export default async function ComunidadPage() {
               {cat.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-navy text-sm">{cat.name}</h3>
+              <h3 className="font-bold text-foreground text-sm">{cat.name}</h3>
               <p className="text-xs text-gray3tt truncate">{cat.description}</p>
             </div>
             {cat.target_role && (

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
   const [{ data: courses }, { data: threads }] = await Promise.all([
     supabase
@@ -66,9 +67,11 @@ export default async function HomePage() {
                   Explorar Academia
                   <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link href="/register" className="btn-secondary flex items-center gap-2 text-base">
-                  Unirse gratis
-                </Link>
+                {!user && (
+                  <Link href="/register" className="btn-secondary flex items-center gap-2 text-base">
+                    Unirse gratis
+                  </Link>
+                )}
               </div>
 
               {/* Quick stats */}
@@ -410,19 +413,20 @@ export default async function HomePage() {
         <ScrollReveal variant="scale">
           <div className="relative z-10 max-w-3xl mx-auto text-center">
             <h2 className="heading-lg text-foreground mb-6">
-              Únete a la <span className="text-gradient">tribu</span>
+              {user ? <>Bienvenido a la <span className="text-gradient">tribu</span></> : <>Únete a la <span className="text-gradient">tribu</span></>}
             </h2>
             <p className="text-secondary text-xl leading-relaxed mb-10 max-w-xl mx-auto">
-              Regístrate gratis y accede al podcast, los foros y contenidos exclusivos.
-              La comunidad del volleyball te espera.
+              {user
+                ? "Ya formas parte de la tribu. Explora la academia, el podcast y los foros de la comunidad."
+                : "Regístrate gratis y accede al podcast, los foros y contenidos exclusivos. La comunidad del volleyball te espera."}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link href="/register" className="btn-primary group flex items-center gap-2 text-lg px-10 py-4">
-                Crear cuenta gratis
+              <Link href={user ? "/academia" : "/register"} className="btn-primary group flex items-center gap-2 text-lg px-10 py-4">
+                {user ? "Ir a la Academia" : "Crear cuenta gratis"}
                 <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
-            <p className="text-muted text-xs mt-6" style={{ opacity: 0.5 }}>Sin compromiso · Cancela cuando quieras</p>
+            {!user && <p className="text-muted text-xs mt-6" style={{ opacity: 0.5 }}>Sin compromiso · Cancela cuando quieras</p>}
           </div>
         </ScrollReveal>
       </section>

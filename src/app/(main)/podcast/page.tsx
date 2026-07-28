@@ -5,6 +5,14 @@ import type { ContentItem } from "@/types/database.types";
 
 export const metadata: Metadata = { title: "Podcast" };
 
+// TODO: rellenar con las URLs reales cuando existan los perfiles del podcast
+const PODCAST_PLATFORMS: { name: string; url: string | null }[] = [
+  { name: "Spotify", url: null },
+  { name: "Apple Podcasts", url: null },
+  { name: "iVoox", url: null },
+  { name: "Google Podcasts", url: null },
+];
+
 export default async function PodcastPage() {
   const supabase = await createClient();
   const { data: episodes } = await supabase
@@ -19,7 +27,7 @@ export default async function PodcastPage() {
       {/* Header */}
       <div className="mb-12 text-center">
         <span className="badge badge-teal mb-4">🎙️ Podcast</span>
-        <h1 className="text-4xl md:text-5xl font-black text-navy tracking-tight mb-4">
+        <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight mb-4">
           3TT Podcast
         </h1>
         <p className="text-gray3tt text-lg max-w-xl mx-auto">
@@ -46,8 +54,10 @@ export default async function PodcastPage() {
       <div className="mt-16 bg-navy rounded-2xl p-8 text-center text-white">
         <p className="text-teal text-xs font-bold uppercase tracking-widest mb-3">Disponible en</p>
         <div className="flex items-center justify-center gap-6 flex-wrap">
-          {["Spotify", "Apple Podcasts", "iVoox", "Google Podcasts"].map(p => (
-            <span key={p} className="text-white/60 text-sm font-medium hover:text-teal cursor-pointer transition-colors">{p}</span>
+          {PODCAST_PLATFORMS.map(p => p.url ? (
+            <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" className="text-white/70 text-sm font-medium hover:text-teal transition-colors">{p.name}</a>
+          ) : (
+            <span key={p.name} className="text-white/30 text-sm font-medium cursor-default" title="Próximamente">{p.name}</span>
           ))}
         </div>
       </div>
@@ -63,7 +73,7 @@ function EpisodeRow({ episode, number }: { episode: ContentItem; number: number 
         #{number}
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="font-bold text-navy text-sm line-clamp-1 mb-1">{episode.title}</h3>
+        <h3 className="font-bold text-foreground text-sm line-clamp-1 mb-1">{episode.title}</h3>
         <p className="text-xs text-gray3tt line-clamp-2 mb-2">{episode.description}</p>
         <div className="flex items-center gap-3 text-xs text-gray3tt">
           {episode.published_at && <span>{formatDate(episode.published_at)}</span>}

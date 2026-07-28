@@ -20,7 +20,7 @@ export default async function EditarPerfilPage() {
     <div className="max-w-2xl mx-auto px-6 py-12">
       <div className="mb-8">
         <a href="/perfil" className="text-sm text-gray3tt hover:text-teal transition-colors">← Volver al perfil</a>
-        <h1 className="text-2xl font-black text-navy mt-3">Editar perfil</h1>
+        <h1 className="text-2xl font-black text-foreground mt-3">Editar perfil</h1>
       </div>
       <EditProfileForm profile={profile ?? null} userEmail={user.email ?? ""} />
     </div>
