@@ -30,7 +30,7 @@ export default function RegisterForm() {
 
     try {
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signUp({
+      const { data, error: authError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -61,6 +61,12 @@ export default function RegisterForm() {
         // Silent fail — AC sync is non-critical
       });
 
+      if (data.session) {
+        // Email confirmation disabled -> session active: go straight in
+        router.push("/perfil");
+        router.refresh();
+        return;
+      }
       setSuccess(true);
     } catch {
       setError("Error de conexión. Inténtalo de nuevo.");
