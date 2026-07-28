@@ -33,7 +33,11 @@ export default function LoginPage() {
             <LoginForm />
           </Suspense>
 
-          <p className="text-center text-muted text-sm mt-8">
+          <p className="text-center mt-5">
+            <Link href="/recuperar" className="text-muted hover:text-teal text-xs transition-colors">¿Has olvidado tu contraseña?</Link>
+          </p>
+
+          <p className="text-center text-muted text-sm mt-6">
             ¿No tienes cuenta?{" "}
             <Link href="/register" className="text-teal hover:text-teal-light font-semibold transition-colors">Regístrate</Link>
           </p>

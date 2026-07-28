@@ -43,8 +43,10 @@ export async function POST(req: NextRequest) {
     .eq("id", user.id)
     .single();
 
-  // TODO: apply member pricing if profile.membership !== 'free'
-  const priceInCents = Math.round(course.price * 100);
+  // Descuento para socios — política inicial, ajustar cuando se cierre la de negocio
+  const MEMBER_DISCOUNT_PCT: Record<string, number> = { basic: 10, advanced: 20 };
+  const discountPct = MEMBER_DISCOUNT_PCT[profile?.membership ?? ""] ?? 0;
+  const priceInCents = Math.round(course.price * (1 - discountPct / 100) * 100);
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -66,8 +68,8 @@ export async function POST(req: NextRequest) {
       user_id: user.id,
       type: "course_purchase",
     },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/academia/${course.slug}/aprender?checkout=success`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/academia/${course.slug}?checkout=cancelled`,
+    success_url: `${process.env.NEXT_PUBLIC_APP_URL}/academia/${course.slug}/aprender?checkout=success`,
+    cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/academia/${course.slug}?checkout=cancelled`,
   });
 
   return NextResponse.json({ url: session.url });

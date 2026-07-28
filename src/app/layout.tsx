@@ -17,6 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://3touch-tribe.com"),
   title: { default: "3TOUCH TRIBE", template: "%s | 3TOUCH TRIBE" },
   description:
     "La primera plataforma digital del volleyball en español. Academia, comunidad, podcast y eventos live.",
@@ -25,6 +26,17 @@ export const metadata: Metadata = {
     siteName: "3TOUCH TRIBE",
     locale: "es_ES",
     type: "website",
+    url: "https://3touch-tribe.com",
+    title: "3TOUCH TRIBE — La plataforma del volleyball en español",
+    description:
+      "Formación, comunidad y experiencias live para jugadores, entrenadores y profesionales del volleyball.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "3Touch Tribe" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "3TOUCH TRIBE",
+    description: "La plataforma del volleyball en español.",
+    images: ["/og.png"],
   },
 };
 

@@ -16,7 +16,7 @@ async function verifyAdmin(req: NextRequest) {
   if (!authHeader?.startsWith("Bearer ")) return null;
   const { data: { user } } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
   if (!user) return null;
-  const { data: profile } = await supabase.from("users").select("role").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!profile || profile.role !== "admin") return null;
   return user;
 }
