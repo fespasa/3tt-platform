@@ -216,6 +216,51 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
+/* ---- Special gift boxes ---- */
+.gift {
+  position: absolute; width: var(--w); height: calc(var(--w) * .8);
+  margin: calc(var(--w) * -.8) 0 0 calc(var(--w) / -2);
+  transform-origin: 50% 100%;
+}
+.gift::after {
+  content: ""; position: absolute; left: -4%; right: -4%; bottom: -7%; height: 16%; z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.65), rgba(0,0,0,0) 70%);
+}
+.g-box {
+  position: absolute; left: 0; right: 0; top: 22%; bottom: 0; border-radius: .25cqw;
+  background-color: var(--p1); background-image: var(--pat), linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.38));
+  box-shadow: inset 0 .4cqw .6cqw rgba(0,0,0,.35);
+}
+.g-lid {
+  position: absolute; left: -5%; right: -5%; top: 9%; height: 17%; border-radius: .3cqw;
+  background-color: var(--p1); background-image: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%, rgba(0,0,0,.25)), var(--pat), linear-gradient(90deg, rgba(255,255,255,.12), rgba(0,0,0,0) 40%, rgba(0,0,0,.3));
+  box-shadow: 0 .45cqw .5cqw rgba(0,0,0,.45);
+}
+.g-rib { position: absolute; left: 44%; width: 12%; top: 9%; bottom: 0; background: linear-gradient(90deg, var(--r2), var(--r1) 45%, var(--r2)); }
+.g-rib::after { content: ""; position: absolute; left: -2%; right: -2%; top: 0; height: 17%; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.15)); }
+.g-bow { position: absolute; left: 50%; top: -6%; width: 54%; height: 22%; transform: translateX(-50%); }
+.g-bow::before, .g-bow::after {
+  content: ""; position: absolute; top: 0; width: 50%; height: 100%; border-radius: 50%;
+  border: .7cqw solid var(--r1); border-color: var(--r1) var(--r2) var(--r2) var(--r1);
+  box-shadow: 0 .2cqw .3cqw rgba(0,0,0,.35);
+}
+.g-bow::before { left: 0; transform: rotate(-18deg); }
+.g-bow::after { right: 0; transform: rotate(18deg); }
+.g-knot { position: absolute; left: 50%; top: 4%; width: 13%; height: 15%; transform: translateX(-50%); border-radius: 40%; background: radial-gradient(circle at 40% 35%, var(--r1), var(--r2)); z-index: 2; box-shadow: 0 .2cqw .3cqw rgba(0,0,0,.4); }
+.g-tag {
+  position: absolute; left: 50%; top: 46%; transform: translateX(-50%) rotate(-3deg); z-index: 3;
+  display: grid; justify-items: center; gap: .1cqw; padding: .45cqw 1.1cqw .5cqw; border-radius: .5cqw;
+  background: linear-gradient(180deg, #fffdf6, #efe8d6); color: #1b1d20;
+  box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.45);
+}
+.g-tag small { font: 700 calc(var(--w) * .085) var(--body); letter-spacing: .14em; color: #8a6a1e; }
+.g-tag b { font: 700 calc(var(--w) * .3) / .95 var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.gift.latest .g-tag { box-shadow: 0 0 0 .35cqw rgba(255,207,122,.95), 0 0 3cqw rgba(255,207,122,.75); }
+.reveal.special { border-color: rgba(255,207,122,.6); box-shadow: 0 0 0 1px rgba(255,207,122,.25), 0 0 40px rgba(255,207,122,.18); }
+.reveal.special .label { color: var(--gold); }
+.chip.gift-chip { border-color: rgba(255,207,122,.45); background: rgba(255,207,122,.08); }
+.chip .box { width: 14px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, transparent 40%, #ffe08a 40% 60%, transparent 60%), var(--c1); }
+
 @media (prefers-reduced-motion: reduce) {
   .orn.sway, .draw .led, .plate.pop { animation: none; }
   #snow { display: none; }
@@ -247,8 +292,8 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     </div>
 
     <aside class="console">
-      <section class="card reveal" aria-live="polite">
-        <span class="label">Número premiado</span>
+      <section class="card reveal" id="reveal" aria-live="polite">
+        <span class="label" id="revealLabel">Número premiado</span>
         <div class="plate" id="plate">
           <div class="eu" aria-hidden="true">
             <svg viewBox="0 0 40 40"><g fill="#ffd400" id="stars"></g></svg>
@@ -263,9 +308,9 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       <div class="hint">También con la barra espaciadora</div>
 
       <div class="stats">
-        <div class="card stat"><span class="label">Sorteadas</span><b id="sDrawn">0</b><span class="bar"><i id="sBar"></i></span></div>
-        <div class="card stat"><span class="label">Quedan</span><b id="sLeft">500</b></div>
-        <div class="card stat"><span class="label">Total</span><b id="sTotal">500</b></div>
+        <div class="card stat"><span class="label">Premios</span><b id="sDrawn">0 / 50</b><span class="bar"><i id="sBar"></i></span></div>
+        <div class="card stat"><span class="label">Bolas</span><b id="sBalls">0 / 40</b></div>
+        <div class="card stat"><span class="label">Especiales</span><b id="sSpecial">0 / 10</b></div>
       </div>
 
       <section class="card panel">
@@ -282,8 +327,10 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
           <div class="row">
             <label for="minIn">Desde<input id="minIn" type="number" min="1" value="1"></label>
             <label for="maxIn">Hasta<input id="maxIn" type="number" min="2" value="500"></label>
-            <button class="ghost" id="applyBtn" type="button">Aplicar rango</button>
-            <span class="note" id="setNote">El rango solo se puede cambiar antes de empezar o después de reiniciar.</span>
+            <label for="prizesIn">Premios<input id="prizesIn" type="number" min="2" value="50"></label>
+            <label for="specialIn">Regalos especiales<input id="specialIn" type="number" min="0" max="10" value="10"></label>
+            <button class="ghost" id="applyBtn" type="button">Aplicar</button>
+            <span class="note" id="setNote">Los últimos premios son los regalos especiales. Solo se puede cambiar antes de empezar o después de reiniciar.</span>
           </div>
           <div class="row">
             <span class="ghost file">Cambiar logo<input id="logoIn" type="file" accept="image/*" aria-label="Cambiar logo"></span>
@@ -321,8 +368,8 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   (() => { let s = ""; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += `<circle cx="${20 + Math.cos(a) * 14}" cy="${20 + Math.sin(a) * 14}" r="2.2"/>`; } $("stars").innerHTML = s; })();
 
   // ---------- State ----------
-  let state = { min: 1, max: 500, drawn: [] };
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.drawn) && s.max > s.min) state = s; } catch (e) {}
+  let state = { min: 1, max: 500, prizes: 50, special: 10, drawn: [] };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.drawn) && s.max > s.min) state = Object.assign(state, s); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
   function randInt(n) {
@@ -343,12 +390,12 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
   // ---------- Ornament slots ----------
   const slots = (() => {
+    // staggered rows so 40+ ornaments fit without touching
     const r = prng(20261224), out = [];
-    for (let i = 0; i < 60000 && out.length < 140; i++) {
-      const y = 210 + r() * 555, x = CX + (r() * 2 - 1) * 380;
-      const lim = Math.min(R(y), R(y - 30)) * 0.8 - 26;
-      if (lim <= 0 || Math.abs(x - CX) > lim) continue;
-      if (out.every(s => Math.hypot(s[0] - x, s[1] - y) >= 60)) out.push([x, y]);
+    for (let y = 215, row = 0; y <= 740; y += 52, row++) {
+      const lim = Math.min(R(y), R(y - 30)) * 0.84 - 26;
+      for (let x = CX - 600 + (row % 2 ? 30 : 0); x <= CX + 600; x += 60)
+        if (Math.abs(x - CX) <= lim) out.push([x + (r() - .5) * 8, y + (r() - .5) * 8]);
     }
     return out;
   })();
@@ -456,7 +503,6 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 1000);
     ctx.globalCompositeOperation = "source-over";
 
-    drawGifts(ctx);
     drawStar(ctx, CX, 98, 88);
   }
 
@@ -571,10 +617,10 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
   // ---------- FX particles ----------
   let parts = [];
-  function burst(x, y) {
-    for (let i = 0; i < 46; i++) {
-      const a = Math.random() * 6.28, v = 1.5 + Math.random() * 4.5;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, s: 1.2 + Math.random() * 2.4 });
+  function burst(x, y, big) {
+    for (let i = 0; i < (big ? 120 : 46); i++) {
+      const a = Math.random() * 6.28, v = 1.5 + Math.random() * (big ? 8 : 4.5);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (big ? 4 : 2), life: 1, s: 1.2 + Math.random() * 2.4, c: big && Math.random() < .35 ? "#7fd6ca" : "#ffd98a" });
     }
   }
   function drawFx() {
@@ -586,7 +632,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     for (const p of parts) {
       p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.97; p.life -= 0.018;
       ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
     }
     parts = parts.filter(p => p.life > 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
@@ -594,16 +640,16 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
   // ---------- Sound ----------
   let ac = null;
-  function chime() {
+  function chime(big) {
     if (!$("soundIn").checked) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const now = ac.currentTime, notes = [1318.5, 1975.5, 2637];
+      const now = ac.currentTime, notes = big ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568] : [1318.5, 1975.5, 2637];
       notes.forEach((f, i) => {
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = "sine"; o.frequency.value = f;
         g.gain.setValueAtTime(0, now + i * 0.07);
-        g.gain.linearRampToValueAtTime(0.14 / (i + 1), now + i * 0.07 + 0.01);
+        g.gain.linearRampToValueAtTime((big ? 0.1 : 0.14) / (big ? 1 + i * .3 : i + 1), now + i * 0.07 + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 1.6);
         o.connect(g).connect(ac.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 1.7);
       });
@@ -624,25 +670,64 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     b.style.setProperty("--c1", col[0]); b.style.setProperty("--c2", col[1]); b.style.setProperty("--c3", col[2]); b.style.setProperty("--ink", col[3]);
     return el;
   }
+  // Special gifts land on the floor under the tree: [x, bottom y, width in cqw, row]
+  const GIFT_SLOTS = [
+    [150, 885, 10.5, 0], [282, 876, 10.5, 0], [518, 876, 10.5, 0], [650, 885, 10.5, 0],
+    [78, 978, 12.5, 1], [210, 970, 12.5, 1], [340, 980, 12.5, 1], [470, 972, 12.5, 1], [600, 980, 12.5, 1], [728, 970, 12.5, 1]
+  ];
+  const PAPERS = [
+    ["#b3121d", "repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 .6cqw, rgba(255,255,255,0) .6cqw 1.4cqw)", "#ffe08a", "#a87a1e"],
+    ["#3f8c84", "radial-gradient(rgba(255,255,255,.22) .18cqw, rgba(255,255,255,0) .24cqw) 0 0 / 1.2cqw 1.2cqw", "#f4f6f8", "#8f9aa4"],
+    ["#c7ced4", "repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 .5cqw, rgba(255,255,255,0) .5cqw 1.6cqw)", "#d42230", "#6e0a12"],
+    ["#16336f", "radial-gradient(rgba(255,215,120,.45) .16cqw, rgba(255,215,120,0) .22cqw) 0 0 / 1.3cqw 1.3cqw", "#ffe08a", "#a87a1e"],
+    ["#c9971c", "repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 .5cqw, rgba(255,255,255,0) .5cqw 1.3cqw)", "#7a0f19", "#3d0208"],
+    ["#6e0f22", "radial-gradient(rgba(255,255,255,.16) .18cqw, rgba(255,255,255,0) .24cqw) 0 0 / 1.1cqw 1.1cqw", "#ffe08a", "#a87a1e"],
+    ["#1d1f24", "repeating-linear-gradient(45deg, rgba(108,195,184,.18) 0 .4cqw, rgba(0,0,0,0) .4cqw 1.2cqw)", "#6cc3b8", "#2c6a63"]
+  ];
+  function giftPos(slot) { return GIFT_SLOTS[slot] || [CX + ((slot * 97) % 600) - 300, 960, 9, 1]; }
+  function makeGift(d, latest) {
+    const [x, y, w, row] = giftPos(d.slot), p = PAPERS[d.color % PAPERS.length];
+    const el = document.createElement("div");
+    el.className = "gift" + (latest ? " latest" : "");
+    el.style.left = (x / 8) + "%"; el.style.top = (y / 10) + "%"; el.style.zIndex = 10 + row * 10 + d.slot;
+    el.style.setProperty("--w", w + "cqw");
+    el.style.setProperty("--p1", p[0]); el.style.setProperty("--pat", p[1]); el.style.setProperty("--r1", p[2]); el.style.setProperty("--r2", p[3]);
+    el.innerHTML = `<div class="g-box"></div><i class="g-rib"></i><div class="g-lid"></div><i class="g-bow"></i><i class="g-knot"></i><div class="g-tag"><small>PREMIO</small><b>${d.n}</b></div>`;
+    return el;
+  }
+  function freeGiftSlot() {
+    const used = new Set(state.drawn.filter(d => d.kind === "gift").map(d => d.slot));
+    const free = GIFT_SLOTS.map((_, i) => i).filter(i => !used.has(i));
+    return free.length ? free[randInt(free.length)] : GIFT_SLOTS.length + used.size;
+  }
+  const isGift = d => d.kind === "gift";
   function renderBalls() {
     ballsEl.innerHTML = "";
-    state.drawn.forEach((d, i) => ballsEl.appendChild(makeBall(d, i === state.drawn.length - 1)));
+    state.drawn.forEach((d, i) => ballsEl.appendChild(isGift(d) ? makeGift(d, i === state.drawn.length - 1) : makeBall(d, i === state.drawn.length - 1)));
   }
 
   // ---------- Panel ----------
   let busy = false;
   function renderPanel(animate) {
-    const total = state.max - state.min + 1, n = state.drawn.length, last = state.drawn[n - 1];
-    $("sDrawn").textContent = n; $("sLeft").textContent = total - n; $("sTotal").textContent = total;
+    const total = Math.min(state.prizes, state.max - state.min + 1), n = state.drawn.length, last = state.drawn[n - 1];
+    const ballsTotal = Math.max(0, total - state.special), gifts = state.drawn.filter(isGift).length;
+    $("sDrawn").textContent = `${n} / ${total}`;
+    $("sBalls").textContent = `${n - gifts} / ${ballsTotal}`;
+    $("sSpecial").textContent = `${gifts} / ${total - ballsTotal}`;
     $("sBar").style.width = (n / total * 100) + "%";
-    $("rangeTag").textContent = `Números del ${state.min} al ${state.max}`;
-    $("minIn").value = state.min; $("maxIn").value = state.max;
-    $("minIn").disabled = $("maxIn").disabled = $("applyBtn").disabled = n > 0;
+    $("rangeTag").textContent = `${total} premios · números del ${state.min} al ${state.max}`;
+    $("minIn").value = state.min; $("maxIn").value = state.max; $("prizesIn").value = state.prizes; $("specialIn").value = state.special;
+    $("minIn").disabled = $("maxIn").disabled = $("prizesIn").disabled = $("specialIn").disabled = $("applyBtn").disabled = n > 0;
+    const nextIsGift = n >= ballsTotal;
+    $("reveal").classList.toggle("special", !!(last && isGift(last)));
+    $("revealLabel").textContent = last && isGift(last) ? "★ Regalo especial" : "Número premiado";
     const pad = Math.max(4, String(state.max).length);
     if (last) {
       $("digits").textContent = String(last.n).padStart(pad, "0");
       $("plateNum").classList.remove("empty");
-      $("sub").innerHTML = `Ha salido el <b>${last.n}</b> · bola ${n} de ${total}`;
+      $("sub").innerHTML = isGift(last)
+        ? `Regalo especial para el <b>${last.n}</b> · ${gifts} de ${total - ballsTotal}`
+        : `Ha salido el <b>${last.n}</b> · premio ${n} de ${total}` + (n === ballsTotal && total > ballsTotal ? ` · <b>¡ahora llegan los regalos especiales!</b>` : "");
       if (animate && !reduce) { const p = $("plate"); p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); }
     } else {
       $("digits").textContent = "0".repeat(pad);
@@ -650,10 +735,11 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       $("sub").textContent = "Pulsa el botón para sacar la primera bola";
     }
     if (n >= total) { btn.disabled = true; drawTxt.textContent = "Sorteo completo"; }
-    else if (!busy) { btn.disabled = false; drawTxt.textContent = "Sacar bola"; }
+    else if (!busy) { btn.disabled = false; drawTxt.textContent = nextIsGift ? "Sacar regalo especial" : "Sacar bola"; }
     const h = $("history");
     if (!n) { h.innerHTML = '<span class="empty-note">Aún no ha salido ningún número.</span>'; return; }
     h.innerHTML = state.drawn.slice().reverse().map((d, i) => {
+      if (isGift(d)) return `<span class="chip gift-chip"><span class="box" style="--c1:${PAPERS[d.color % PAPERS.length][0]}"></span>${d.n}<i>#${n - i} · especial</i></span>`;
       const c = COLORS[d.color % COLORS.length];
       return `<span class="chip"><span class="dot" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}"></span>${d.n}<i>#${n - i}</i></span>`;
     }).join("");
@@ -664,10 +750,12 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (busy) return;
     const taken = new Set(state.drawn.map(d => d.n)), pool = [];
     for (let k = state.min; k <= state.max; k++) if (!taken.has(k)) pool.push(k);
-    if (!pool.length) return;
+    const total = Math.min(state.prizes, state.max - state.min + 1);
+    if (!pool.length || state.drawn.length >= total) return;
     busy = true; btn.disabled = true; drawTxt.textContent = "Cayendo…";
+    ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
+    if (state.drawn.length >= total - state.special) { dropGift(pool); return; }
     const d = { n: pool[randInt(pool.length)], slot: freeSlot(), color: randInt(COLORS.length) };
-    ballsEl.querySelectorAll(".orn.latest").forEach(b => b.classList.remove("latest"));
     const el = makeBall(d, true);
     el.classList.remove("sway");
     ballsEl.appendChild(el);
@@ -686,6 +774,26 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       { top: top + "%", transform: "rotate(4deg)", offset: .92 },
       { top: top + "%", transform: "rotate(0deg)", offset: 1 }
     ], { duration: 1700, easing: "cubic-bezier(.5,0,.9,.5)" }).onfinish = done;
+  }
+  function dropGift(pool) {
+    const d = { kind: "gift", n: pool[randInt(pool.length)], slot: freeGiftSlot(), color: randInt(PAPERS.length) };
+    const el = makeGift(d, true);
+    ballsEl.appendChild(el);
+    const [x, y] = giftPos(d.slot);
+    const done = () => {
+      state.drawn.push(d); save(); busy = false;
+      burst(x, y - 40, true); chime(true); renderPanel(true);
+    };
+    if (reduce) { done(); return; }
+    const top = y / 10, tilt = (d.slot % 2 ? 1 : -1) * 9;
+    el.animate([
+      { top: "-20%", transform: `rotate(${tilt}deg) scale(1.15)`, offset: 0 },
+      { top: top + "%", transform: `rotate(${-tilt / 3}deg) scale(1, 1)`, offset: .62, easing: "ease-out" },
+      { top: top + "%", transform: "rotate(0deg) scale(1.12, .84)", offset: .7, easing: "ease-out" },
+      { top: (top - 3) + "%", transform: "rotate(0deg) scale(.96, 1.06)", offset: .82, easing: "ease-in" },
+      { top: top + "%", transform: "rotate(0deg) scale(1.04, .95)", offset: .92 },
+      { top: top + "%", transform: "rotate(0deg) scale(1, 1)", offset: 1 }
+    ], { duration: 2000, easing: "cubic-bezier(.5,0,.9,.5)" }).onfinish = done;
   }
   btn.addEventListener("click", draw);
   document.addEventListener("keydown", e => {
@@ -707,8 +815,12 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   // ---------- Settings ----------
   $("applyBtn").onclick = () => {
     const a = parseInt($("minIn").value, 10), b = parseInt($("maxIn").value, 10), note = $("setNote");
+    const pz = parseInt($("prizesIn").value, 10), sp = parseInt($("specialIn").value, 10);
     if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b <= a || b - a > 99999) { note.textContent = "Revisa el rango: «Hasta» tiene que ser mayor que «Desde»."; return; }
-    state.min = a; state.max = b; save(); renderPanel(); note.textContent = `Rango aplicado: del ${a} al ${b}.`;
+    if (!Number.isFinite(pz) || pz < 1 || pz > b - a + 1) { note.textContent = `Los premios tienen que ser entre 1 y ${b - a + 1}.`; return; }
+    if (!Number.isFinite(sp) || sp < 0 || sp > 10 || sp > pz) { note.textContent = "Los regalos especiales tienen que ser entre 0 y 10, y no más que los premios."; return; }
+    state.min = a; state.max = b; state.prizes = pz; state.special = sp; save(); renderPanel();
+    note.textContent = `Aplicado: ${pz} premios del ${a} al ${b}; los ${sp} últimos son regalos especiales.`;
   };
   function showLogo(src) {
     const img = $("logoImg");
