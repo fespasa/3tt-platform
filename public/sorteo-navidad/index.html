@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Árbol del Sorteo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: winter-night stage with the tree on the left, raffle console on the right; stacks on phones. Deliberately single dark theme. */
+:root {
+  --night: #0b1a24;
+  --night-2: #12283a;
+  --pine: #1f6b4a;
+  --pine-dark: #12432f;
+  --gold: #f2c14e;
+  --snow: #eef4f7;
+  --muted: #8fa9b8;
+  --line: #24425a;
+  --red: #d9383a;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(120% 80% at 30% 0%, var(--night-2), var(--night) 70%) fixed, var(--night);
+  color: var(--snow);
+  font-family: var(--body);
+  font-size: 15px;
+}
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1280px; margin: 0 auto;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h1 {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.02em;
+  font-size: clamp(28px, 4.2vw, 48px); margin: 0; text-wrap: balance;
+}
+h1 span { color: var(--gold); }
+.range-tag { color: var(--muted); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+.stage {
+  position: relative; width: 100%; max-width: 100%;
+  aspect-ratio: 4 / 5; container-type: inline-size;
+  margin: 0 auto; max-height: 82vh;
+}
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+.ball {
+  position: absolute; width: 7.2%; aspect-ratio: 1; max-width: 100%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums;
+  font-size: 2.55cqw; line-height: 1; letter-spacing: -0.03em;
+  color: var(--ink, #fff);
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0 6%, transparent 22%),
+              radial-gradient(circle at 50% 60%, var(--c1), var(--c2) 72%);
+  box-shadow: 0 0.6cqw 1.2cqw rgba(0,0,0,.45), inset -0.5cqw -0.7cqw 1cqw rgba(0,0,0,.28);
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+.ball::before {
+  content: ""; position: absolute; left: 50%; top: -14%; width: 30%; height: 18%;
+  transform: translateX(-50%); border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #8a6a1e, #f6dc8a, #8a6a1e);
+}
+.ball.latest { outline: 0.5cqw solid var(--gold); outline-offset: 0.4cqw; }
+.ball.small { width: 5.6%; font-size: 2cqw; }
+
+.console { display: grid; gap: 20px; }
+.reveal {
+  background: linear-gradient(160deg, rgba(31,107,74,.35), rgba(18,40,58,.6));
+  border: 1px solid var(--line); border-radius: 20px;
+  padding: 22px 24px 26px; text-align: center;
+}
+.label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.big {
+  font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums;
+  font-size: clamp(88px, 14vw, 168px); line-height: .95; letter-spacing: -0.04em;
+  color: var(--gold); margin: 8px 0 4px; min-height: 1em;
+  text-shadow: 0 0 40px rgba(242,193,78,.35);
+}
+.big.empty { color: var(--line); text-shadow: none; }
+.big.pop { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sub { color: var(--muted); font-size: 14px; }
+
+.draw {
+  width: 100%; border: 0; cursor: pointer;
+  font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em;
+  padding: 18px 20px; border-radius: 999px;
+  color: #2b1a00; background: linear-gradient(180deg, #ffd978, var(--gold));
+  box-shadow: 0 6px 0 #a87f1e, 0 10px 24px rgba(0,0,0,.35);
+  transition: transform .08s, box-shadow .08s, filter .2s;
+}
+.draw:hover { filter: brightness(1.05); }
+.draw:active { transform: translateY(4px); box-shadow: 0 2px 0 #a87f1e, 0 4px 12px rgba(0,0,0,.35); }
+.draw:disabled { cursor: not-allowed; filter: grayscale(.6) brightness(.7); }
+.draw:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
+.hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: -8px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.stat b { display: block; font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums; }
+
+.panel { border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.history { display: flex; flex-wrap: wrap; gap: 8px; max-height: 220px; overflow-y: auto; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px;
+  padding: 6px 10px; border-radius: 999px; background: var(--night-2); border: 1px solid var(--line);
+}
+.chip i { font-style: normal; color: var(--muted); font-weight: 500; font-size: 12px; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c1); }
+.empty-note { color: var(--muted); font-size: 14px; }
+
+.ghost {
+  background: transparent; color: var(--snow); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 14px; font: 500 13px var(--body); cursor: pointer;
+}
+.ghost:hover { border-color: var(--muted); }
+.ghost.danger { border-color: rgba(217,56,58,.6); color: #ffb3b3; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #ffb3b3; }
+
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.settings { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; align-items: end; }
+.settings label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.settings input {
+  width: 110px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--night); color: var(--snow); font: 600 15px var(--body); font-variant-numeric: tabular-nums;
+}
+.settings .note { font-size: 12px; color: var(--muted); flex-basis: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .big.pop { animation: none; } #snow { display: none; } }
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Sorteo de <span>Navidad</span></h1>
+    <div class="range-tag" id="rangeTag">Números del 1 al 500</div>
+  </header>
+
+  <div class="layout">
+    <div class="stage" id="stage" aria-label="Árbol de Navidad con las bolas sorteadas">
+      <svg viewBox="0 0 400 500" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2a8a5f"/><stop offset=".55" stop-color="#1f6b4a"/><stop offset="1" stop-color="#12432f"/></linearGradient>
+          <linearGradient id="trunk" x1="0" x2="1"><stop offset="0" stop-color="#7a4b2a"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#f2c14e" stop-opacity=".55"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="200" cy="482" rx="170" ry="14" fill="#eef4f7" opacity=".12"/>
+        <rect x="178" y="425" width="44" height="55" rx="4" fill="url(#trunk)"/>
+        <path d="M200 195 L362 432 Q200 452 38 432 Z" fill="url(#g1)"/>
+        <path d="M200 105 L322 302 Q200 320 78 302 Z" fill="url(#g1)"/>
+        <path d="M200 35 L282 182 Q200 196 118 182 Z" fill="url(#g1)"/>
+        <g fill="none" stroke="#f2c14e" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" opacity=".9">
+          <path d="M140 160 Q200 185 262 150"/>
+          <path d="M105 270 Q200 305 300 255"/>
+          <path d="M70 395 Q200 440 335 380"/>
+        </g>
+        <circle cx="200" cy="34" r="46" fill="url(#glow)"/>
+        <path d="M200 6 L208.2 25.6 L229.5 27.4 L213.3 41.3 L218.2 62 L200 51 L181.8 62 L186.7 41.3 L170.5 27.4 L191.8 25.6 Z" fill="#f2c14e" stroke="#fff3c4" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <aside class="console">
+      <section class="reveal" aria-live="polite">
+        <div class="label">Último número</div>
+        <div class="big empty" id="big">—</div>
+        <div class="sub" id="sub">Pulsa el botón para sacar la primera bola</div>
+      </section>
+
+      <button class="draw" id="drawBtn" type="button">Sacar bola</button>
+      <div class="hint">También con la barra espaciadora</div>
+
+      <div class="stats">
+        <div class="stat"><span class="label">Sorteadas</span><b id="sDrawn">0</b></div>
+        <div class="stat"><span class="label">Quedan</span><b id="sLeft">500</b></div>
+        <div class="stat"><span class="label">Total</span><b id="sTotal">500</b></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="label">Números sorteados (en orden)</span>
+          <div id="resetArea"><button class="ghost danger" id="resetBtn" type="button">Reiniciar sorteo</button></div>
+        </div>
+        <div class="history" id="history"><span class="empty-note">Aún no ha salido ningún número.</span></div>
+      </section>
+
+      <details class="panel">
+        <summary>Ajustes del rango</summary>
+        <div class="settings">
+          <label for="minIn">Desde<input id="minIn" type="number" min="1" value="1"></label>
+          <label for="maxIn">Hasta<input id="maxIn" type="number" min="2" value="500"></label>
+          <button class="ghost" id="applyBtn" type="button">Aplicar</button>
+          <span class="note" id="setNote">Solo se puede cambiar antes de empezar o después de reiniciar.</span>
+        </div>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = "sorteo-navidad-v1";
+  const COLORS = [
+    ["#ff5a5c", "#a3181b"], ["#ffd978", "#b8860b", "#3b2600"], ["#e9eef2", "#8c9aa5", "#1c2a33"],
+    ["#5aa9ff", "#1a4f9c"], ["#c58cff", "#5b2a9c"], ["#4fd39a", "#137a4c"]
+  ];
+  const stage = document.getElementById("stage");
+  const big = document.getElementById("big");
+  const sub = document.getElementById("sub");
+  const btn = document.getElementById("drawBtn");
+  const hist = document.getElementById("history");
+  const rangeTag = document.getElementById("rangeTag");
+  const minIn = document.getElementById("minIn");
+  const maxIn = document.getElementById("maxIn");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- State ----------
+  let state = { min: 1, max: 500, drawn: [] }; // drawn: [{n, slot, color}]
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && Array.isArray(s.drawn) && s.max > s.min) state = s;
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  // ---------- Fair random ----------
+  function randInt(n) { // 0..n-1 without modulo bias
+    const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+
+  // ---------- Ornament slots on the tree ----------
+  const tiers = [
+    [[200, 35], [118, 182], [282, 182]],
+    [[200, 105], [78, 302], [322, 302]],
+    [[200, 195], [38, 432], [362, 432]]
+  ];
+  function inTri(p, [a, b, c]) {
+    const s = (p1, p2, p3) => (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
+    const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  }
+  const inTree = (x, y) => [[0,0],[-13,0],[13,0],[0,-13],[0,13]].every(([dx,dy]) => tiers.some(t => inTri([x+dx, y+dy], t)));
+  // deterministic PRNG so slots are identical after reload
+  let seed = 20261224;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const slots = [];
+  for (let i = 0; i < 40000 && slots.length < 120; i++) {
+    const x = 40 + rnd() * 320, y = 62 + rnd() * 362;
+    if (!inTree(x, y)) continue;
+    if (Math.hypot(x - 200, y - 34) < 40) continue; // keep the star clear
+    if (slots.every(s => Math.hypot(s[0] - x, s[1] - y) >= 31)) slots.push([x, y]);
+  }
+  // extra positions for when the main slots are full (smaller balls)
+  function extraSlot(i) {
+    let s2 = 777 + i * 97, r = () => (s2 = (s2 * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let k = 0; k < 500; k++) { const x = 40 + r() * 320, y = 62 + r() * 362; if (inTree(x, y)) return [x, y]; }
+    return [200, 300];
+  }
+  function freeSlot() {
+    const used = new Set(state.drawn.map(d => d.slot));
+    const free = slots.map((_, i) => i).filter(i => !used.has(i));
+    return free.length ? free[randInt(free.length)] : slots.length + state.drawn.length;
+  }
+  const posOf = slot => slot < slots.length ? slots[slot] : extraSlot(slot);
+
+  // ---------- Rendering ----------
+  function makeBall(d, latest) {
+    const [x, y] = posOf(d.slot);
+    const col = COLORS[d.color % COLORS.length];
+    const el = document.createElement("div");
+    el.className = "ball" + (latest ? " latest" : "") + (d.slot >= slots.length ? " small" : "");
+    el.style.left = (x / 400 * 100) + "%";
+    el.style.top = (y / 500 * 100) + "%";
+    el.style.setProperty("--c1", col[0]);
+    el.style.setProperty("--c2", col[1]);
+    if (col[2]) el.style.setProperty("--ink", col[2]);
+    el.textContent = d.n;
+    el.dataset.n = d.n;
+    return el;
+  }
+  function renderBalls() {
+    stage.querySelectorAll(".ball").forEach(b => b.remove());
+    state.drawn.forEach((d, i) => stage.appendChild(makeBall(d, i === state.drawn.length - 1)));
+  }
+  function renderPanel(animate) {
+    const total = state.max - state.min + 1, n = state.drawn.length;
+    document.getElementById("sDrawn").textContent = n;
+    document.getElementById("sLeft").textContent = total - n;
+    document.getElementById("sTotal").textContent = total;
+    rangeTag.textContent = `Números del ${state.min} al ${state.max}`;
+    minIn.value = state.min; maxIn.value = state.max;
+    minIn.disabled = maxIn.disabled = document.getElementById("applyBtn").disabled = n > 0;
+    const last = state.drawn[n - 1];
+    if (last) {
+      big.textContent = last.n; big.classList.remove("empty");
+      sub.textContent = `Bola nº ${n} del sorteo`;
+      if (animate && !reduce) { big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+    } else {
+      big.textContent = "—"; big.classList.add("empty");
+      sub.textContent = "Pulsa el botón para sacar la primera bola";
+    }
+    if (n >= total) { btn.disabled = true; btn.textContent = "Ya han salido todos los números"; }
+    else if (!busy) { btn.disabled = false; btn.textContent = "Sacar bola"; }
+    hist.innerHTML = "";
+    if (!n) { hist.innerHTML = '<span class="empty-note">Aún no ha salido ningún número.</span>'; return; }
+    state.drawn.slice().reverse().forEach((d, i) => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.style.setProperty("--c1", COLORS[d.color % COLORS.length][0]);
+      c.innerHTML = `<span class="dot"></span>${d.n}<i>#${n - i}</i>`;
+      hist.appendChild(c);
+    });
+  }
+
+  // ---------- Draw ----------
+  let busy = false;
+  function draw() {
+    if (busy) return;
+    const drawnSet = new Set(state.drawn.map(d => d.n));
+    const pool = [];
+    for (let k = state.min; k <= state.max; k++) if (!drawnSet.has(k)) pool.push(k);
+    if (!pool.length) return;
+    busy = true; btn.disabled = true; btn.textContent = "Cayendo…";
+    const d = { n: pool[randInt(pool.length)], slot: freeSlot(), color: randInt(COLORS.length) };
+    stage.querySelectorAll(".ball.latest").forEach(b => b.classList.remove("latest"));
+    const el = makeBall(d, true);
+    stage.appendChild(el);
+    const finish = () => {
+      state.drawn.push(d); save();
+      busy = false; renderPanel(true);
+    };
+    if (reduce) { finish(); return; }
+    const top = parseFloat(el.style.top);
+    const anim = el.animate([
+      { top: "-12%", transform: "translate(-50%,-50%) rotate(-200deg) scale(1.6)", offset: 0 },
+      { top: top + "%", transform: "translate(-50%,-50%) rotate(10deg) scale(1)", offset: .7, easing: "ease-out" },
+      { top: (top - 2.5) + "%", transform: "translate(-50%,-50%) rotate(-6deg) scale(1)", offset: .84, easing: "ease-in" },
+      { top: top + "%", transform: "translate(-50%,-50%) rotate(0deg) scale(1)", offset: 1 }
+    ], { duration: 1500, easing: "cubic-bezier(.45,0,.9,.6)" });
+    anim.onfinish = finish;
+  }
+  btn.addEventListener("click", draw);
+  document.addEventListener("keydown", e => {
+    if ((e.code === "Space" || e.key === "Enter") && !/INPUT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); draw(); }
+  });
+
+  // ---------- Reset (in-page confirmation) ----------
+  const resetArea = document.getElementById("resetArea");
+  function showReset() {
+    resetArea.innerHTML = '<button class="ghost danger" id="resetBtn" type="button">Reiniciar sorteo</button>';
+    document.getElementById("resetBtn").onclick = () => {
+      resetArea.innerHTML = '<span class="confirm">¿Borrar todos los números? <button class="ghost danger" id="yes" type="button">Sí, reiniciar</button><button class="ghost" id="no" type="button">Cancelar</button></span>';
+      document.getElementById("yes").onclick = () => { state.drawn = []; save(); renderBalls(); renderPanel(); showReset(); };
+      document.getElementById("no").onclick = showReset;
+    };
+  }
+  showReset();
+
+  // ---------- Range settings ----------
+  document.getElementById("applyBtn").onclick = () => {
+    const a = parseInt(minIn.value, 10), b = parseInt(maxIn.value, 10);
+    const note = document.getElementById("setNote");
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b <= a || b - a > 99999) {
+      note.textContent = "Revisa el rango: «Hasta» tiene que ser mayor que «Desde».";
+      return;
+    }
+    state.min = a; state.max = b; save(); renderPanel();
+    note.textContent = `Rango aplicado: del ${a} al ${b}.`;
+  };
+
+  renderBalls(); renderPanel();
+
+  // ---------- Snow ----------
+  const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  let flakes = [];
+  function size() {
+    cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+    flakes = Array.from({ length: Math.min(160, Math.round(innerWidth / 8)) }, () => ({
+      x: Math.random() * cv.width, y: Math.random() * cv.height,
+      r: (Math.random() * 2 + .6) * devicePixelRatio, v: (Math.random() * .6 + .3) * devicePixelRatio, p: Math.random() * 6
+    }));
+  }
+  function tick(t) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "rgba(238,244,247,.75)";
+    for (const f of flakes) {
+      f.y += f.v; f.x += Math.sin(t / 1500 + f.p) * .3;
+      if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!reduce) { size(); addEventListener("resize", size); requestAnimationFrame(tick); }
+})();
+</script>
