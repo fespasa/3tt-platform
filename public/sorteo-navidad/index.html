@@ -72,59 +72,33 @@ header {
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #balls { position: absolute; inset: 0; }
 
-/* ---- Ornaments ---- */
+/* ---- Wooden ornaments ---- */
 .orn {
-  position: absolute; width: 6.6cqw; height: 6.6cqw; margin: -3.3cqw 0 0 -3.3cqw;
-  transform-origin: 50% -55%;
+  --s: 6.9cqw;
+  position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  transform-origin: 50% -70%;
 }
-.orn.small { width: 5cqw; height: 5cqw; margin: -2.5cqw 0 0 -2.5cqw; }
+.orn.small { --s: 5.2cqw; }
 .orn.sway { animation: sway var(--sw, 3.4s) ease-in-out infinite alternate; }
 @keyframes sway { from { transform: rotate(calc(var(--amp, 2deg) * -1)); } to { transform: rotate(var(--amp, 2deg)); } }
 .str {
-  position: absolute; left: 50%; bottom: 100%; width: 1px; height: 2.6cqw; margin-left: -.5px;
-  background: linear-gradient(180deg, rgba(255,215,140,0), #e8c06a 40%, #b38a2e);
+  position: absolute; left: 50%; bottom: 108%; width: 1px; height: calc(var(--s) * .32); margin-left: -.5px;
+  background: linear-gradient(180deg, rgba(200,40,60,0), #c2283c 40%, #8e1626);
 }
-.cap {
-  position: absolute; left: 50%; top: -0.75cqw; width: 28%; height: 20%; transform: translateX(-50%);
-  border-radius: .35cqw .35cqw .12cqw .12cqw; z-index: 2;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%, rgba(0,0,0,.35)),
-    repeating-linear-gradient(90deg, #7a5d1a 0 .16cqw, #f7e0a0 .16cqw .3cqw, #b8912f .3cqw .42cqw);
-  box-shadow: 0 .15cqw .25cqw rgba(0,0,0,.55);
+.orn svg {
+  position: absolute; left: 0; top: -18%; width: 100%; height: 118%; overflow: visible;
+  filter: drop-shadow(0 calc(var(--s) * .08) calc(var(--s) * .09) rgba(0,0,0,.6)) brightness(var(--tone, 1));
 }
-.cap::before {
-  content: ""; position: absolute; left: 50%; top: -55%; width: 45%; height: 70%; transform: translateX(-50%);
-  border: .18cqw solid #d9b45a; border-bottom: 0; border-radius: 50% 50% 0 0;
+.orn .n {
+  position: absolute; inset: 0; display: grid; place-items: center; padding-top: 2%;
+  font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
+  font-size: calc(var(--s) * .44); letter-spacing: -.01em; color: #fdfaf1;
+  -webkit-text-stroke: calc(var(--s) * .035) #3d2e17; paint-order: stroke fill;
+  text-shadow: 0 calc(var(--s) * .03) 0 #3d2e17, 0 calc(var(--s) * .05) calc(var(--s) * .06) rgba(0,0,0,.55);
 }
-.body {
-  position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 26%, rgba(255,255,255,.95) 0, rgba(255,255,255,.55) 4%, rgba(255,255,255,0) 13%),
-    radial-gradient(circle at 70% 88%, rgba(255,200,120,.35), rgba(255,200,120,0) 30%),
-    radial-gradient(circle at 38% 32%, var(--c1) 0%, var(--c2) 46%, var(--c3) 100%);
-  box-shadow:
-    inset -.7cqw -.9cqw 1.3cqw rgba(0,0,0,.5),
-    inset .25cqw .25cqw .5cqw rgba(255,255,255,.18),
-    0 .9cqw 1.4cqw rgba(0,0,0,.6);
-}
-.body::after {
-  content: ""; position: absolute; top: 12%; left: 18%; width: 30%; height: 16%; border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255,255,255,.75), rgba(255,255,255,0) 70%);
-  transform: rotate(-35deg);
-}
-.body.matte {
-  background:
-    radial-gradient(circle at 34% 30%, rgba(255,255,255,.35) 0, rgba(255,255,255,0) 30%),
-    radial-gradient(circle at 38% 32%, var(--c1) 0%, var(--c2) 50%, var(--c3) 100%);
-}
-.body.matte::after { opacity: .25; }
-.body span {
-  position: relative; z-index: 1; font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums;
-  font-size: 2.55cqw; letter-spacing: -.01em; line-height: 1; color: var(--ink);
-  text-shadow: 0 -1px 0 rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.18);
-}
-.orn.small .body span { font-size: 1.95cqw; }
-.orn.latest .body { box-shadow: inset -.7cqw -.9cqw 1.3cqw rgba(0,0,0,.5), 0 .9cqw 1.4cqw rgba(0,0,0,.6), 0 0 0 .35cqw rgba(255,207,122,.9), 0 0 3cqw rgba(255,207,122,.7); }
+.orn.latest svg { filter: drop-shadow(0 0 calc(var(--s) * .12) rgba(255,207,122,.95)) drop-shadow(0 0 calc(var(--s) * .3) rgba(255,207,122,.6)); }
+.orn.big { --s: min(46vmin, 420px); position: relative; margin: 14% 0 0; left: auto; top: auto; }
+.orn.big .str { display: none; }
 
 /* ---- Console ---- */
 .console { display: grid; gap: 18px; }
@@ -132,29 +106,34 @@ header {
 .reveal { padding: 22px 22px 24px; display: grid; justify-items: center; gap: 14px; text-align: center; }
 .label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 
-.plate {
-  container-type: inline-size;
-  display: flex; align-items: stretch; width: min(100%, 440px);
-  background: linear-gradient(180deg, #ffffff, #e7ebef);
-  border: 3px solid #111; border-radius: 10px; overflow: hidden;
-  box-shadow: 0 0 0 2px #cfd5db, 0 14px 30px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.9);
+.odo {
+  display: flex; gap: .07em; padding: .13em .15em; border-radius: .16em;
+  font: 700 clamp(76px, 11vw, 136px) / 1 var(--num); font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #2d333b, #0b0d10);
+  border: 1px solid #3c444e;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 16px 34px rgba(0,0,0,.6);
 }
-.eu {
-  flex: 0 0 15%; background: #1a3fa6; color: #fff; display: grid; place-items: center; align-content: center; gap: 6px;
-  padding: 8px 0;
+.reel {
+  position: relative; width: .74em; height: 1.1em; overflow: hidden; border-radius: .07em;
+  background: linear-gradient(180deg, #050607, #1d2127 50%, #050607); box-shadow: inset 0 0 0 1px #000;
 }
-.eu svg { width: 62%; height: auto; }
-.eu b { font: 700 clamp(16px, 2.2vw, 22px) var(--num); }
-.plate-num {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: .32em; padding: 4px 10px;
-  font-family: var(--num); font-weight: 600; font-variant-numeric: tabular-nums;
-  font-size: 16cqw; line-height: 1.05; white-space: nowrap; color: #121417; letter-spacing: .02em;
+.reel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,0) 30%, rgba(255,255,255,.07) 50%, rgba(0,0,0,0) 70%, rgba(0,0,0,.9));
 }
-.plate-num .letters { color: #121417; }
-.plate-num.empty { color: #b9c0c7; }
-.plate-num.empty .letters { color: #b9c0c7; }
-.plate.pop { animation: pop .7s cubic-bezier(.2,1.5,.4,1); }
-@keyframes pop { from { transform: translateY(-10px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.strip { display: block; will-change: transform; }
+.strip span { display: block; height: 1.1em; line-height: 1.1em; text-align: center; color: #f4f6f8; }
+.odo.empty .strip span { color: #454d57; }
+.reveal.special .odo { border-color: rgba(255,207,122,.7); }
+.reveal.special .strip span { color: var(--gold); }
+.shift { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.shift i { --c: var(--teal-hi); width: 18px; height: 8px; border-radius: 3px; background: #1b2026; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.shift i:nth-child(n+6) { --c: var(--gold); }
+.shift i:nth-child(n+10) { --c: var(--red); }
+.shift.rev i { animation: ledOn .15s forwards; animation-delay: calc(var(--i) * 200ms); }
+.shift.hit i { background: var(--c); box-shadow: 0 0 12px var(--c); animation: ledBlink .16s 8 alternate; }
+@keyframes ledOn { to { background: var(--c); box-shadow: 0 0 12px var(--c); } }
+@keyframes ledBlink { to { background: #1b2026; box-shadow: none; } }
 .sub { color: var(--muted); font-size: 14px; }
 .sub b { color: var(--fg); font-weight: 600; }
 
@@ -216,6 +195,37 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
+[hidden] { display: none !important; }
+/* ---- Full-screen reveal ---- */
+#wow {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  background: radial-gradient(circle at 50% 45%, rgba(16,22,28,.86), rgba(0,0,0,.95) 75%);
+  animation: wowFade .25s ease-out;
+}
+#wow.out { opacity: 0; transition: opacity .3s; }
+@keyframes wowFade { from { opacity: 0; } }
+#fw { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rays {
+  position: absolute; left: 50%; top: 46%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
+  background: repeating-conic-gradient(rgba(255,207,122,.13) 0 6deg, rgba(255,207,122,0) 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%);
+  animation: raySpin 18s linear infinite;
+}
+#wow.gift-wow .rays { background: repeating-conic-gradient(rgba(108,195,184,.16) 0 6deg, rgba(255,207,122,.1) 6deg 12deg, rgba(0,0,0,0) 12deg 20deg); }
+@keyframes raySpin { to { transform: rotate(360deg); } }
+.wow-card { position: relative; display: grid; justify-items: center; gap: 2.2vmin; text-align: center; padding: 16px; }
+.wow-kicker { font: 400 clamp(14px, 2.6vmin, 26px) var(--brand); letter-spacing: .3em; text-transform: uppercase; color: var(--steel); animation: wowUp .5s .35s both; }
+#wow.gift-wow .wow-kicker { color: var(--gold); }
+.wow-obj { animation: wowIn 1s cubic-bezier(.2,1.25,.3,1) both; }
+.wow-obj > * { animation: wowFloat 2.4s 1s ease-in-out infinite alternate; }
+@keyframes wowIn { from { transform: perspective(900px) rotateY(600deg) scale(.05); opacity: 0; } 60% { opacity: 1; } to { transform: perspective(900px) rotateY(0) scale(1); } }
+@keyframes wowFloat { to { transform: translateY(-1.6vmin) rotate(1.5deg); } }
+@keyframes wowUp { from { opacity: 0; transform: translateY(14px); } }
+.wow-sub { font: 600 clamp(18px, 3.4vmin, 34px) var(--body); animation: wowUp .5s .6s both; }
+.wow-sub b { color: var(--gold); font-family: var(--num); font-size: 1.5em; font-weight: 700; }
+.wow-hint { font-size: 12px; color: var(--muted); animation: wowUp .5s 1.2s both; }
+.gift.big { --w: min(52vmin, 440px); position: relative; left: auto; top: auto; margin: 8% 0 0; }
+
 /* ---- Special gift boxes ---- */
 .gift {
   position: absolute; width: var(--w); height: calc(var(--w) * .8);
@@ -262,11 +272,46 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .chip .box { width: 14px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, transparent 40%, #ffe08a 40% 60%, transparent 60%), var(--c1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .orn.sway, .draw .led, .plate.pop { animation: none; }
+  .orn.sway, .draw .led { animation: none; }
   #snow { display: none; }
 }
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="wdL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8b783"/><stop offset=".5" stop-color="#b8945c"/><stop offset="1" stop-color="#9a7846"/></linearGradient>
+    <linearGradient id="wdD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6b40"/><stop offset="1" stop-color="#5f4727"/></linearGradient>
+    <symbol id="flake" viewBox="-12 -12 24 24" overflow="visible">
+      <g id="flakeArms" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2"/>
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2" transform="rotate(60)"/>
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2" transform="rotate(120)"/>
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2" transform="rotate(180)"/>
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2" transform="rotate(240)"/>
+        <path d="M0 0V-10.5M0-5.2l3-3M0-5.2l-3-3M0-8.4l2-2M0-8.4l-2-2" transform="rotate(300)"/>
+      </g>
+    </symbol>
+    <symbol id="woodOrn" viewBox="0 0 100 118" overflow="visible">
+      <path fill="url(#wdL)" stroke="#4a3719" stroke-width=".8" fill-rule="evenodd" d="M50 1a9 9 0 0 1 8.7 11.4l7.8 1.8q2.2 4.6 1.2 9.8H32.300q-1-5.200 1.200-9.800l7.800-1.800A9 9 0 0 1 50 1zM50 6.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600z"/>
+      <circle cx="50" cy="68" r="46" fill="url(#wdD)"/>
+      <path fill="#a5834f" d="M27 96 37 42h13l9 31 5-31h12L66 96H53L44 65l-5 31z" opacity=".85"/>
+      <path fill="url(#wdL)" stroke="#4a3719" stroke-width=".8" fill-rule="evenodd" d="M50 20a48 48 0 1 0 0 96 48 48 0 0 0 0-96zM50 31.500a36.500 36.500 0 1 1 0 73 36.500 36.500 0 0 1 0-73z"/>
+      <path fill="none" stroke="rgba(255,240,210,.35)" stroke-width=".8" d="M16 48A40 40 0 0 1 60 22"/>
+      <g stroke="#3d2e17" stroke-width="3.300" transform="translate(.8 1.200)"><use href="#flake" x="5" y="22" width="26" height="26"/><use href="#flake" x="70" y="88" width="26" height="26"/></g>
+      <g stroke="#f7f4ea" stroke-width="2.300"><use href="#flake" x="5" y="22" width="26" height="26"/><use href="#flake" x="70" y="88" width="26" height="26"/></g>
+    </symbol>
+  </defs>
+</svg>
+<div id="wow" hidden>
+  <div class="rays" aria-hidden="true"></div>
+  <canvas id="fw" aria-hidden="true"></canvas>
+  <div class="wow-card">
+    <div class="wow-kicker" id="wowKicker"></div>
+    <div class="wow-obj" id="wowObj"></div>
+    <div class="wow-sub" id="wowSub"></div>
+    <div class="wow-hint">Pulsa en cualquier sitio para continuar</div>
+  </div>
+</div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
@@ -294,13 +339,9 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     <aside class="console">
       <section class="card reveal" id="reveal" aria-live="polite">
         <span class="label" id="revealLabel">Número premiado</span>
-        <div class="plate" id="plate">
-          <div class="eu" aria-hidden="true">
-            <svg viewBox="0 0 40 40"><g fill="#ffd400" id="stars"></g></svg>
-            <b>E</b>
-          </div>
-          <div class="plate-num empty" id="plateNum"><span id="digits">0000</span><span class="letters">NYX</span></div>
-        </div>
+        <div class="odo empty" id="odo" aria-hidden="true"></div>
+        <div class="shift" id="shift" aria-hidden="true"></div>
+        <span id="srNum" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
         <div class="sub" id="sub">Pulsa el botón para sacar la primera bola</div>
       </section>
 
@@ -364,8 +405,6 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   const stage = $("stage"), ballsEl = $("balls"), btn = $("drawBtn"), drawTxt = $("drawTxt");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // EU stars
-  (() => { let s = ""; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += `<circle cx="${20 + Math.cos(a) * 14}" cy="${20 + Math.sin(a) * 14}" r="2.2"/>`; } $("stars").innerHTML = s; })();
 
   // ---------- State ----------
   let state = { min: 1, max: 500, prizes: 50, special: 10, drawn: [] };
@@ -657,19 +696,108 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
 
   // ---------- Ornament DOM ----------
+  const ORN_SVG = '<svg viewBox="0 0 100 118" aria-hidden="true"><use href="#woodOrn"/></svg>';
   function makeBall(d, latest) {
-    const [x, y] = posOf(d.slot), col = COLORS[d.color % COLORS.length];
+    const [x, y] = posOf(d.slot);
     const el = document.createElement("div");
     el.className = "orn" + (latest ? " latest" : "") + (d.slot >= slots.length ? " small" : "") + (reduce ? "" : " sway");
     el.style.left = (x / 8) + "%"; el.style.top = (y / 10) + "%";
     el.style.setProperty("--sw", (2.6 + (d.n % 7) * 0.35) + "s");
     el.style.setProperty("--amp", (1.2 + (d.n % 5) * 0.4) + "deg");
+    el.style.setProperty("--tone", (0.9 + (d.color % 5) * 0.045).toFixed(3));
     el.style.animationDelay = -(d.n % 9) * 0.4 + "s";
-    el.innerHTML = `<i class="str"></i><i class="cap"></i><div class="body${col[4] ? " matte" : ""}"><span>${d.n}</span></div>`;
-    const b = el.querySelector(".body");
-    b.style.setProperty("--c1", col[0]); b.style.setProperty("--c2", col[1]); b.style.setProperty("--c3", col[2]); b.style.setProperty("--ink", col[3]);
+    el.innerHTML = `<i class="str"></i>${ORN_SVG}<span class="n">${d.n}</span>`;
     return el;
   }
+
+  // ---------- Odometer ----------
+  const odo = $("odo"), shift = $("shift");
+  shift.innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="--i:${i}"></i>`).join("");
+  let odoCur = [];
+  const reelY = idx => `translateY(${-idx * 1.1}em)`;
+  function buildOdo(pad) {
+    if (odo.children.length === pad) return;
+    const digits = Array.from({ length: 40 }, (_, i) => `<span>${i % 10}</span>`).join("");
+    odo.innerHTML = Array.from({ length: pad }, () => `<div class="reel"><div class="strip">${digits}</div></div>`).join("");
+    odoCur = Array(pad).fill(0);
+  }
+  function setOdo(n) {
+    const pad = String(state.max).length; buildOdo(pad);
+    const str = String(n == null ? 0 : n).padStart(pad, "0");
+    odo.classList.toggle("empty", n == null);
+    [...odo.children].forEach((r, i) => { odoCur[i] = +str[i]; r.firstChild.style.transform = reelY(odoCur[i]); });
+    $("srNum").textContent = n == null ? "" : `Número ${n}`;
+  }
+  function spinTo(n) {
+    const pad = String(state.max).length; buildOdo(pad);
+    if (reduce) { setOdo(n); return Promise.resolve(); }
+    const str = String(n).padStart(pad, "0");
+    odo.classList.remove("empty");
+    shift.classList.remove("hit"); void shift.offsetWidth; shift.classList.add("rev");
+    return Promise.all([...odo.children].map((r, i) => new Promise(res => {
+      const strip = r.firstChild, to = +str[i];
+      const a = strip.animate([{ transform: reelY(odoCur[i]) }, { transform: reelY(30 + to) }],
+        { duration: 1800 + i * 450, easing: "cubic-bezier(.12,.7,.2,1)", fill: "forwards" });
+      a.onfinish = () => { a.cancel(); odoCur[i] = to; strip.style.transform = reelY(to); res(); };
+    }))).then(() => { shift.classList.remove("rev"); shift.classList.add("hit"); });
+  }
+
+  // ---------- Full-screen reveal ----------
+  const wow = $("wow"), fw = $("fw");
+  let wowClose = null;
+  function showWow(d, idx, total, gIdx, gTotal) {
+    if (reduce) return Promise.resolve();
+    return new Promise(res => {
+      const gift = isGift(d);
+      wow.classList.toggle("gift-wow", gift); wow.classList.remove("out");
+      $("wowKicker").textContent = gift ? `★ Regalo especial ${gIdx} de ${gTotal} ★` : `Premio ${idx} de ${total}`;
+      const obj = gift ? makeGift(d, false) : makeBall(d, false);
+      obj.classList.remove("sway"); obj.classList.add("big"); obj.style.left = obj.style.top = ""; obj.style.zIndex = "";
+      if (gift) obj.style.setProperty("--w", "min(52vmin, 440px)");
+      $("wowObj").innerHTML = ""; $("wowObj").appendChild(obj);
+      $("wowSub").innerHTML = `¡Enhorabuena al número <b>${d.n}</b>!`;
+      wow.hidden = false;
+      const stop = fireworks(gift);
+      let closed = false;
+      const close = () => {
+        if (closed) return; closed = true; clearTimeout(timer); wowClose = null;
+        wow.classList.add("out");
+        setTimeout(() => { wow.hidden = true; $("wowObj").innerHTML = ""; stop(); res(); }, 300);
+      };
+      const timer = setTimeout(close, gift ? 4200 : 3000);
+      wowClose = close;
+    });
+  }
+  wow.addEventListener("click", () => wowClose && wowClose());
+  function fireworks(big) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fw.width = innerWidth * dpr; fw.height = innerHeight * dpr;
+    const ctx = fw.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = ["#ffd98a", "#6cc3b8", "#ffffff", "#ff6b78", "#ffb347"];
+    let ps = [], run = true, next = 0;
+    const boom = () => {
+      const x = innerWidth * (.12 + Math.random() * .76), y = innerHeight * (.1 + Math.random() * .5), c = cols[(Math.random() * cols.length) | 0];
+      const n = big ? 90 : 60, sp = 3 + Math.random() * 4;
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .2, v = sp * (.5 + Math.random() * .6); ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c, s: 1.5 + Math.random() * 1.8 }); }
+    };
+    const step = t => {
+      if (!run) return;
+      if (t > next) { boom(); if (big) boom(); next = t + (big ? 260 : 380); }
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.globalCompositeOperation = "lighter";
+      for (const p of ps) {
+        p.x += p.vx; p.y += p.vy; p.vy += .05; p.vx *= .985; p.vy *= .985; p.l -= .012;
+        ctx.globalAlpha = Math.max(0, p.l); ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
+        ctx.globalAlpha = Math.max(0, p.l * .35); ctx.beginPath(); ctx.arc(p.x - p.vx * 2, p.y - p.vy * 2, p.s * .8, 0, 7); ctx.fill();
+      }
+      ps = ps.filter(p => p.l > 0);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return () => { run = false; ctx.clearRect(0, 0, innerWidth, innerHeight); };
+  }
+
   // Special gifts land on the floor under the tree: [x, bottom y, width in cqw, row]
   const GIFT_SLOTS = [
     [150, 885, 10.5, 0], [282, 876, 10.5, 0], [518, 876, 10.5, 0], [650, 885, 10.5, 0],
@@ -721,17 +849,13 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     const nextIsGift = n >= ballsTotal;
     $("reveal").classList.toggle("special", !!(last && isGift(last)));
     $("revealLabel").textContent = last && isGift(last) ? "★ Regalo especial" : "Número premiado";
-    const pad = Math.max(4, String(state.max).length);
     if (last) {
-      $("digits").textContent = String(last.n).padStart(pad, "0");
-      $("plateNum").classList.remove("empty");
+      setOdo(last.n);
       $("sub").innerHTML = isGift(last)
         ? `Regalo especial para el <b>${last.n}</b> · ${gifts} de ${total - ballsTotal}`
         : `Ha salido el <b>${last.n}</b> · premio ${n} de ${total}` + (n === ballsTotal && total > ballsTotal ? ` · <b>¡ahora llegan los regalos especiales!</b>` : "");
-      if (animate && !reduce) { const p = $("plate"); p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); }
     } else {
-      $("digits").textContent = "0".repeat(pad);
-      $("plateNum").classList.add("empty");
+      setOdo(null); shift.classList.remove("hit", "rev");
       $("sub").textContent = "Pulsa el botón para sacar la primera bola";
     }
     if (n >= total) { btn.disabled = true; drawTxt.textContent = "Sorteo completo"; }
@@ -740,30 +864,40 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (!n) { h.innerHTML = '<span class="empty-note">Aún no ha salido ningún número.</span>'; return; }
     h.innerHTML = state.drawn.slice().reverse().map((d, i) => {
       if (isGift(d)) return `<span class="chip gift-chip"><span class="box" style="--c1:${PAPERS[d.color % PAPERS.length][0]}"></span>${d.n}<i>#${n - i} · especial</i></span>`;
-      const c = COLORS[d.color % COLORS.length];
-      return `<span class="chip"><span class="dot" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}"></span>${d.n}<i>#${n - i}</i></span>`;
+      return `<span class="chip"><span class="dot" style="--c1:#e2c493;--c2:#b08d57;--c3:#5f4727"></span>${d.n}<i>#${n - i}</i></span>`;
     }).join("");
   }
 
   // ---------- Draw ----------
+  let spinP = Promise.resolve();
+  function settle(d) {
+    spinP.then(() => {
+      renderPanel(true);
+      const total = Math.min(state.prizes, state.max - state.min + 1), gifts = state.drawn.filter(isGift).length;
+      if (isGift(d)) chime(true);
+      return showWow(d, state.drawn.length, total, gifts, Math.min(state.special, total));
+    }).then(() => { busy = false; renderPanel(); });
+  }
   function draw() {
+    if (wowClose) { wowClose(); return; }
     if (busy) return;
     const taken = new Set(state.drawn.map(d => d.n)), pool = [];
     for (let k = state.min; k <= state.max; k++) if (!taken.has(k)) pool.push(k);
     const total = Math.min(state.prizes, state.max - state.min + 1);
     if (!pool.length || state.drawn.length >= total) return;
-    busy = true; btn.disabled = true; drawTxt.textContent = "Cayendo…";
+    busy = true; btn.disabled = true; drawTxt.textContent = "Sorteando…";
     ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
     if (state.drawn.length >= total - state.special) { dropGift(pool); return; }
     const d = { n: pool[randInt(pool.length)], slot: freeSlot(), color: randInt(COLORS.length) };
+    spinP = spinTo(d.n);
     const el = makeBall(d, true);
     el.classList.remove("sway");
     ballsEl.appendChild(el);
     const [x, y] = posOf(d.slot);
     const done = () => {
       if (!reduce) el.classList.add("sway");
-      state.drawn.push(d); save(); busy = false;
-      burst(x, y); chime(); renderPanel(true);
+      state.drawn.push(d); save();
+      burst(x, y); chime(); settle(d);
     };
     if (reduce) { done(); return; }
     const top = y / 10;
@@ -777,12 +911,13 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
   function dropGift(pool) {
     const d = { kind: "gift", n: pool[randInt(pool.length)], slot: freeGiftSlot(), color: randInt(PAPERS.length) };
+    spinP = spinTo(d.n);
     const el = makeGift(d, true);
     ballsEl.appendChild(el);
     const [x, y] = giftPos(d.slot);
     const done = () => {
-      state.drawn.push(d); save(); busy = false;
-      burst(x, y - 40, true); chime(true); renderPanel(true);
+      state.drawn.push(d); save();
+      burst(x, y - 40, true); chime(true); settle(d);
     };
     if (reduce) { done(); return; }
     const top = y / 10, tilt = (d.slot % 2 ? 1 : -1) * 9;
@@ -797,6 +932,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
   btn.addEventListener("click", draw);
   document.addEventListener("keydown", e => {
+    if (wowClose && (e.code === "Space" || e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); wowClose(); return; }
     if ((e.code === "Space" || e.key === "Enter") && !/INPUT|BUTTON|SUMMARY|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); draw(); }
   });
 
