@@ -61,6 +61,15 @@ header {
 .title h1 em { font-style: normal; color: var(--gold); }
 .eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
 .range-tag { font-family: var(--num); font-size: 18px; letter-spacing: .08em; color: var(--steel); text-transform: uppercase; }
+.head-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.year-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04); }
+.year-switch a, .year-switch span {
+  font-family: var(--num); font-size: 17px; letter-spacing: .1em; line-height: 1; padding: 8px 16px; border-radius: 999px;
+  color: var(--muted); text-decoration: none; transition: color .2s, background .2s;
+}
+.year-switch a:hover { color: #fff; background: rgba(255,255,255,.08); }
+.year-switch a:focus-visible { outline: 2px solid #6cc3b8; outline-offset: 2px; }
+.year-switch [aria-current] { color: #07090c; background: linear-gradient(180deg, #6cc3b8, #4a928a); font-weight: 600; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .brand-sep { display: none; } }
@@ -325,7 +334,13 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         <h1>Sorteo de <em>Navidad</em> 2026</h1>
       </div>
     </div>
-    <div class="range-tag" id="rangeTag">Números del 1 al 500</div>
+    <div class="head-right">
+      <div class="range-tag" id="rangeTag">Números del 1 al 500</div>
+      <nav class="year-switch" aria-label="Edición del sorteo">
+        <a href="2025/index.html">2025</a>
+        <span aria-current="page">2026</span>
+      </nav>
+    </div>
   </header>
 
   <div class="layout">
