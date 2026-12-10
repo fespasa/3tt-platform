@@ -79,6 +79,8 @@ header {
   transform-origin: 50% -70%;
 }
 .orn.small { --s: 5.2cqw; }
+.orn.dense { --s: 4.9cqw; }
+.orn.dense.small { --s: 4.1cqw; }
 .orn.sway { animation: sway var(--sw, 3.4s) ease-in-out infinite alternate; }
 @keyframes sway { from { transform: rotate(calc(var(--amp, 2deg) * -1)); } to { transform: rotate(var(--amp, 2deg)); } }
 .str {
@@ -172,6 +174,27 @@ header {
 .batch select option { background: #121519; color: #fff; font-size: 16px; }
 .batch:has(select:disabled) { opacity: .5; cursor: not-allowed; }
 @media (max-width: 420px) { .draw { font-size: 16px; padding: 16px 14px; letter-spacing: .1em; } }
+.gift-pick { display: grid; gap: 8px; padding: 14px 16px; }
+.gift-pick select {
+  width: 100%; min-width: 0; padding: 12px 12px; border-radius: 12px; border: 1px solid #3c444e; cursor: pointer;
+  background: #0d1015; color: #fff; font: 600 17px var(--body);
+}
+.gift-pick select option, .gift-pick select optgroup { background: #121519; color: #fff; }
+.gift-pick .row { align-items: end; }
+.gift-pick .row input[type=text] { font: 600 15px var(--body); letter-spacing: 0; }
+.chk { display: flex !important; gap: 6px; align-items: center; font-size: 13px !important; color: var(--fg) !important; }
+.gift-ed { flex-basis: 100%; display: grid; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+.ge { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) 62px auto auto; gap: 6px; align-items: center; }
+.ge input[type=text] { width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #0d1015; color: var(--fg); font: 500 13px var(--body); letter-spacing: 0; }
+.ge input[type=number] { width: 100%; min-width: 0; max-width: 62px; box-sizing: border-box; padding: 6px 6px; font-size: 15px; border-radius: 8px; }
+.ge input[type=text] { box-sizing: border-box; }
+.ge .ghost { padding: 5px 9px; }
+.ge .chk { font-size: 12px !important; }
+@media (max-width: 520px) { .ge { grid-template-columns: minmax(0, 1fr) 62px auto auto; } .ge .ge-b { display: none; } }
+.wow-kicker { max-width: min(92vw, 1100px); text-wrap: balance; }
+.wow-by { font: 500 clamp(12px, 2vmin, 18px) var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: -1.2vmin; animation: wowUp .5s .45s both; }
+.list-sec { margin-top: 18px; }
+.list-sec h3 small { font-weight: 500; letter-spacing: .06em; text-transform: none; margin-left: 8px; }
 .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: -8px; }
 
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -289,17 +312,28 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 }
 .g-rib { position: absolute; left: 44%; width: 12%; top: 9%; bottom: 0; background: linear-gradient(90deg, var(--r2), var(--r1) 45%, var(--r2)); }
 .g-rib::after { content: ""; position: absolute; left: -2%; right: -2%; top: 0; height: 17%; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.15)); }
-.g-bow { position: absolute; left: 50%; top: -6%; width: 54%; height: 22%; transform: translateX(-50%); }
+/* Bow: two filled loops pinched at the knot, two notched tails over the lid */
+.g-bow { position: absolute; left: 50%; top: -13%; width: 66%; height: 30%; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 calc(var(--w) * .012) calc(var(--w) * .014) rgba(0,0,0,.45)); }
 .g-bow::before, .g-bow::after {
-  content: ""; position: absolute; top: 0; width: 50%; height: 100%; border-radius: 50%;
-  border: .7cqw solid var(--r1); border-color: var(--r1) var(--r2) var(--r2) var(--r1);
-  box-shadow: 0 .2cqw .3cqw rgba(0,0,0,.35);
+  content: ""; position: absolute; top: 8%; width: 47%; height: 84%;
+  border-radius: 62% 38% 30% 70% / 58% 52% 48% 42%;
+  background:
+    radial-gradient(ellipse 34% 30% at 46% 52%, rgba(0,0,0,.42) 0 70%, rgba(0,0,0,0) 100%),
+    linear-gradient(160deg, var(--r1) 0 45%, var(--r2) 100%);
 }
-.g-bow::before { left: 0; transform: rotate(-18deg); }
-.g-bow::after { right: 0; transform: rotate(18deg); }
-.g-knot { position: absolute; left: 50%; top: 4%; width: 13%; height: 15%; transform: translateX(-50%); border-radius: 40%; background: radial-gradient(circle at 40% 35%, var(--r1), var(--r2)); z-index: 2; box-shadow: 0 .2cqw .3cqw rgba(0,0,0,.4); }
+.g-bow::before { left: 3%; transform: rotate(-10deg); }
+.g-bow::after { right: 3%; transform: scaleX(-1) rotate(-10deg); }
+.g-tails { position: absolute; left: 50%; top: 9%; width: 0; height: 0; z-index: 2; }
+.g-tails::before, .g-tails::after {
+  content: ""; position: absolute; top: 0; left: calc(var(--w) * -.045); width: calc(var(--w) * .09); height: calc(var(--w) * .24);
+  transform-origin: 50% 0; background: linear-gradient(90deg, var(--r2), var(--r1) 50%, var(--r2));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.g-tails::before { transform: rotate(32deg); }
+.g-tails::after { transform: rotate(-32deg); }
+.g-knot { position: absolute; left: 50%; top: 1%; width: 13%; height: 16%; transform: translateX(-50%); border-radius: 38%; background: radial-gradient(circle at 40% 30%, var(--r1), var(--r2)); z-index: 3; box-shadow: 0 .2cqw .3cqw rgba(0,0,0,.4); }
 .g-tag {
-  position: absolute; left: 50%; top: 46%; transform: translateX(-50%) rotate(-3deg); z-index: 3;
+  position: absolute; left: 50%; top: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 4;
   display: grid; justify-items: center; gap: .1cqw; padding: .45cqw 1.1cqw .5cqw; border-radius: .5cqw;
   background: linear-gradient(180deg, #fffdf6, #efe8d6); color: #1b1d20;
   box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.45);
@@ -348,6 +382,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   <canvas id="fw" aria-hidden="true"></canvas>
   <div class="wow-card">
     <div class="wow-kicker" id="wowKicker"></div>
+    <div class="wow-by" id="wowBy"></div>
     <div class="wow-obj" id="wowObj"></div>
     <div class="wow-sub" id="wowSub"></div>
     <div class="wow-hint">Prem a qualsevol lloc per continuar</div>
@@ -398,11 +433,23 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         <div class="sub" id="sub">Prem el botó per treure la primera bola</div>
       </section>
 
+      <section class="card gift-pick">
+        <label class="label" for="giftSel">Regal que se sorteja ara</label>
+        <select id="giftSel" aria-label="Regal que se sorteja ara"></select>
+        <div class="row" id="otherRow" hidden>
+          <label class="wide" for="otherName">Nom del regal<input id="otherName" type="text" autocomplete="off" placeholder="Ex.: Targeta MediaMarkt 50 €"></label>
+          <label for="otherQty">Unitats<input id="otherQty" type="number" min="1" max="50" value="1"></label>
+          <label class="chk"><input id="otherSp" type="checkbox"> Especial (caixa)</label>
+          <button class="ghost" id="otherAdd" type="button">Afegeix</button>
+          <span class="note" id="otherNote">Per a regals d'última hora: queden desats a la llista i ja els pots sortejar.</span>
+        </div>
+      </section>
+
       <div class="draw-row">
         <button class="draw" id="drawBtn" type="button"><span class="led" aria-hidden="true"></span><span id="drawTxt">Treure bola</span></button>
         <label class="batch" for="batchIn" title="Quants números surten cada vegada">Alhora
           <select id="batchIn" aria-label="Quants números surten cada vegada que es prem el botó">
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
           </select>
         </label>
       </div>
@@ -426,15 +473,19 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       </section>
 
       <details class="card panel">
-        <summary>Ajustos: rang, premis, exclusions, logo i so</summary>
+        <summary>Ajustos: regals, rang, exclusions, logo i so</summary>
         <div class="settings">
           <div class="row">
             <label for="minIn">Des de<input id="minIn" type="number" min="1" value="1"></label>
             <label for="maxIn">Fins a<input id="maxIn" type="number" min="2" value="500"></label>
-            <label for="prizesIn">Premis<input id="prizesIn" type="number" min="2" value="50"></label>
-            <label for="specialIn">Regals especials<input id="specialIn" type="number" min="0" max="10" value="10"></label>
             <button class="ghost" id="applyBtn" type="button">Aplica</button>
-            <span class="note" id="setNote">Els últims premis són els regals especials (màxim 10). Es pot canviar en qualsevol moment, també a mig sorteig.</span>
+            <span class="note" id="setNote">Rang dels números que entren al sorteig. Es pot canviar en qualsevol moment, també a mig sorteig.</span>
+          </div>
+          <div class="row">
+            <span class="label" style="flex-basis:100%">Regals · nom, proveïdor, unitats</span>
+            <div class="gift-ed" id="giftEd"></div>
+            <button class="ghost" id="giftAdd" type="button">Afegeix un regal</button>
+            <span class="note" id="giftNote">Cada unitat és un premi. Els marcats com a «especial» surten d'un en un com a caixa de regal sota l'arbre; la resta surten com a boles.</span>
           </div>
           <div class="row">
             <label class="wide" for="exclIn">Números exclosos (no entren al sorteig)<input id="exclIn" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 13, 45, 351-360"></label>
@@ -481,18 +532,39 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
 
   // ---------- State ----------
-  let state = { min: 1, max: 500, prizes: 50, special: 10, drawn: [] };
+  // [name, units, provider, special?]
+  const DEFAULT_GIFTS = [
+    ["Cesta de Productos", 2, "Tunap"], ["Tarjeta Regalo 50 €", 10, "Castrol"], ["Cesta de Navidad", 1, "Bridgestone"],
+    ["Tarjeta Regalo Amazon 50 €", 6, "Unomatricula"], ["Pata de Jamón", 1, "PPG", 1], ["Nevera Playa", 1, "Arekson"],
+    ["Tarjeta Regalo Amazon 50 €", 1, "Washtec"], ["Destornillador Eléctrico", 1, "Würth"],
+    ["Chaquetas Generaltire talla L rojas", 2, "Neumáticos Andrés"], ["Mochila pequeña Pirelli negra", 1, "Neumáticos Andrés"],
+    ["Chaqueta Generaltire negra talla XL", 1, "Neumáticos Andrés"], ["Botellas de Neumáticos Andrés plateadas", 2, "Neumáticos Andrés"],
+    ["Air Fryer Create de cristal", 1, "Neumáticos Andrés", 1], ["Gorras Generaltire rojas", 4, "Neumáticos Andrés"],
+    ["Camisetas básicas Generaltire gris talla XL", 2, "Neumáticos Andrés"], ["Guantes Raspahielo de poliéster Michelin", 10, "Neumáticos Andrés"],
+    ["Cistella Nadal", 2, "Frida"], ["Cistella Nadal", 1, "Retols Rodriguez"], ["Lotes Mini El Coto Rioja", 3, "King Tony"],
+    ["Lotes de Vinos de Cinca 2 botellas", 4, "Previntegral"], ["Massatge 30'", 5, "Previntegral"], ["Cistella Nadal", 1, "Joan Serra"],
+    ["Cistella Nadal", 1, "Limpiezas Leon"], ["Pernill", 1, "Joyma", 1], ["Nevera Playa", 2, "Autobrillante"],
+    ["Targeta regal 50 €", 10, "Sabadell"], ["Targeta regal 50 €", 10, "La Caixa"],
+    ["Hotel Fin de Semana Logroño + Bodega Vinos", 1, "Turinter", 1], ["Tablets", 2, "Ricoh", 1], ["Caixa oli", 1, "Zaphiro"],
+    ["Lot de Vinos y Cava", 1, "Vidres Victor"], ["Disco Duro USB de 1 Tb", 1, "DF Server", 1], ["Caixa vi", 1, "Reauxi"]
+  ].map((g, i) => ({ id: "g" + (i + 1), name: g[0], qty: g[1], by: g[2], special: !!g[3] }));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let state = { min: 1, max: 500, drawn: [] };
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.drawn) && s.max > s.min) state = Object.assign(state, s); } catch (e) {}
+  if (!Array.isArray(state.gifts)) state.gifts = DEFAULT_GIFTS.map(g => Object.assign({}, g));
+  const giftOf = id => state.gifts.find(g => g.id === id);
+  const doneOf = g => state.drawn.filter(d => d.g === g.id).length;
+  const leftOf = g => Math.max(0, g.qty - doneOf(g));
+  const label = g => g.name + (g.by ? " (" + g.by + ")" : "");
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
   // Numbers that were never handed out: kept out of the pool
   const exSet = () => new Set(Array.isArray(state.excluded) ? state.excluded : []);
+  // Every unit of every gift is a prize; numbers drawn before gifts existed still count
   function totalPrizes() {
-    const ex = exSet(), taken = new Set(state.drawn.map(d => d.n));
-    let c = 0;
-    for (let k = state.min; k <= state.max; k++) if (!ex.has(k) || taken.has(k)) c++;
-    return Math.min(state.prizes, c);
+    return state.gifts.reduce((a, g) => a + Math.max(g.qty, doneOf(g)), 0) + state.drawn.filter(d => !giftOf(d.g)).length;
   }
+  const specialTotal = () => state.gifts.filter(g => g.special).reduce((a, g) => a + g.qty, 0);
   function exclText() {
     const a = [...exSet()].sort((x, y) => x - y), out = [];
     for (let i = 0; i < a.length; i++) {
@@ -519,16 +591,22 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
 
   // ---------- Ornament slots ----------
-  const slots = (() => {
-    // staggered rows so 40+ ornaments fit without touching
-    const r = prng(20261224), out = [];
-    for (let y = 215, row = 0; y <= 740; y += 52, row++) {
-      const lim = Math.min(R(y), R(y - 30)) * 0.84 - 26;
-      for (let x = CX - 600 + (row % 2 ? 30 : 0); x <= CX + 600; x += 60)
-        if (Math.abs(x - CX) <= lim) out.push([x + (r() - .5) * 8, y + (r() - .5) * 8]);
+  function grid(sx, sy, pad, seed) {
+    const r = prng(seed), out = [], j = 8 * sx / 60;
+    for (let y = 215, row = 0; y <= 745; y += sy, row++) {
+      const lim = Math.min(R(y), R(y - 30)) * 0.84 - pad;
+      for (let x = CX - Math.ceil(600 / sx) * sx + (row % 2 ? sx / 2 : 0); x <= CX + 600; x += sx)
+        if (Math.abs(x - CX) <= lim) out.push([x + (r() - .5) * j, y + (r() - .5) * j]);
     }
     return out;
-  })();
+  }
+  // Roomy grid for small raffles, tighter one (smaller ornaments) when there are many balls
+  const slotsA = grid(60, 52, 26, 20261224), slotsB = grid(43, 37, 18, 20261225);
+  let slots = slotsA;
+  function pickGrid() {
+    const balls = Math.max(totalPrizes() - specialTotal(), state.drawn.filter(d => d.kind !== "gift").length);
+    slots = balls > slotsA.length ? slotsB : slotsA;
+  }
   function extraSlot(i) {
     const r = prng(9001 + i * 131);
     for (let k = 0; k < 800; k++) { const y = 210 + r() * 555, x = CX + (r() * 2 - 1) * 380; if (Math.abs(x - CX) < R(y) * 0.78 - 20) return [x, y]; }
@@ -791,7 +869,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   function makeBall(d, latest) {
     const [x, y] = posOf(d.slot);
     const el = document.createElement("div");
-    el.className = "orn" + (latest ? " latest" : "") + (d.slot >= slots.length ? " small" : "") + (reduce ? "" : " sway");
+    el.className = "orn" + (latest ? " latest" : "") + (slots === slotsB ? " dense" : "") + (d.slot >= slots.length ? " small" : "") + (reduce ? "" : " sway");
     el.style.left = (x / 8) + "%"; el.style.top = (y / 10) + "%";
     el.style.setProperty("--sw", (2.6 + (d.n % 7) * 0.35) + "s");
     el.style.setProperty("--amp", (1.2 + (d.n % 5) * 0.4) + "deg");
@@ -836,13 +914,14 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   // ---------- Full-screen reveal ----------
   const wow = $("wow"), fw = $("fw");
   let wowClose = null;
-  function showWow(ds, idx, total, gIdx, gTotal) {
+  function showWow(ds) {
     if (reduce) return Promise.resolve();
     return new Promise(res => {
       const d = ds[0], k = ds.length, gift = isGift(d), box = $("wowObj");
       wow.classList.toggle("gift-wow", gift); wow.classList.remove("out");
-      $("wowKicker").textContent = gift ? `★ Regal especial ${gIdx} de ${gTotal} ★`
-        : k > 1 ? `Premis ${idx - k + 1} a ${idx} de ${total}` : `Premi ${idx} de ${total}`;
+      const g = giftOf(d.g), nm = g ? g.name : gift ? "Regal especial" : "Número premiat";
+      $("wowKicker").textContent = (gift ? `★ ${nm} ★` : nm) + (g && g.qty > 1 && k === 1 ? ` · ${doneOf(g)} de ${g.qty}` : "");
+      $("wowBy").textContent = g && g.by ? g.by : ""; $("wowBy").hidden = !(g && g.by);
       box.innerHTML = ""; box.classList.toggle("multi", k > 1);
       ds.forEach((x, i) => {
         const obj = gift ? makeGift(x, false) : makeBall(x, false);
@@ -918,7 +997,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     el.style.left = (x / 8) + "%"; el.style.top = (y / 10) + "%"; el.style.zIndex = 10 + row * 10 + d.slot;
     el.style.setProperty("--w", w + "cqw");
     el.style.setProperty("--p1", p[0]); el.style.setProperty("--pat", p[1]); el.style.setProperty("--r1", p[2]); el.style.setProperty("--r2", p[3]);
-    el.innerHTML = `<div class="g-box"></div><i class="g-rib"></i><div class="g-lid"></div><i class="g-bow"></i><i class="g-knot"></i><div class="g-tag"><small>PREMI</small><b>${d.n}</b></div>`;
+    el.innerHTML = `<div class="g-box"></div><i class="g-rib"></i><div class="g-lid"></div><i class="g-tails"></i><i class="g-bow"></i><i class="g-knot"></i><div class="g-tag"><small>PREMI</small><b>${d.n}</b></div>`;
     return el;
   }
   function freeGiftSlot() {
@@ -928,44 +1007,68 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
   const isGift = d => d.kind === "gift";
   function renderBalls() {
-    ballsEl.innerHTML = "";
+    pickGrid(); ballsEl.innerHTML = "";
     state.drawn.forEach((d, i) => ballsEl.appendChild(isGift(d) ? makeGift(d, i === state.drawn.length - 1) : makeBall(d, i === state.drawn.length - 1)));
   }
 
   // ---------- Panel ----------
   let busy = false, lastK = 1;
-  function renderPanel(animate) {
+  function curGift() {
+    let g = giftOf(state.sel);
+    if (!g || !leftOf(g)) {
+      g = state.gifts.find(x => !x.special && leftOf(x)) || state.gifts.find(x => leftOf(x)) || null;
+      const id = g ? g.id : null;
+      if (state.sel !== id) { state.sel = id; state.batch = g ? Math.min(leftOf(g), 10) : 1; save(); }
+    }
+    return g;
+  }
+  function renderGiftSel(cur) {
+    const opt = g => {
+      const l = leftOf(g);
+      return `<option value="${g.id}"${l ? "" : " disabled"}${cur && g.id === cur.id ? " selected" : ""}>${l ? "" : "✓ "}${esc(label(g))} · ${l ? (g.qty > 1 ? `queden ${l} de ${g.qty}` : "1 unitat") : "sortejat"}</option>`;
+    };
+    const norm = state.gifts.filter(g => !g.special), sp = state.gifts.filter(g => g.special);
+    $("giftSel").innerHTML = (cur ? "" : '<option value="" selected disabled>Tots els regals sortejats</option>')
+      + (norm.length ? `<optgroup label="Regals (boles)">${norm.map(opt).join("")}</optgroup>` : "")
+      + (sp.length ? `<optgroup label="★ Regals especials (caixes)">${sp.map(opt).join("")}</optgroup>` : "")
+      + '<option value="__other">＋ Altres regals…</option>';
+  }
+  function renderPanel() {
     const total = totalPrizes(), n = state.drawn.length, last = state.drawn[n - 1];
-    const ballsTotal = Math.max(0, total - state.special), gifts = state.drawn.filter(isGift).length;
+    const spTotal = specialTotal(), ballsTotal = Math.max(0, total - spTotal), gifts = state.drawn.filter(isGift).length;
     $("sDrawn").textContent = `${n} / ${total}`;
     $("sBalls").textContent = `${n - gifts} / ${ballsTotal}`;
-    $("sSpecial").textContent = `${gifts} / ${total - ballsTotal}`;
-    $("sBar").style.width = (n / total * 100) + "%";
+    $("sSpecial").textContent = `${gifts} / ${spTotal}`;
+    $("sBar").style.width = (total ? n / total * 100 : 0) + "%";
     const nEx = [...exSet()].filter(k => k >= state.min && k <= state.max).length;
     $("rangeTag").textContent = `${total} premis · números ${del(state.min)} ${al(state.max)}` + (nEx ? ` · ${nEx} ${nEx === 1 ? "exclòs" : "exclosos"}` : "");
     if (document.activeElement !== $("exclIn")) $("exclIn").value = exclText();
-    $("minIn").value = state.min; $("maxIn").value = state.max; $("prizesIn").value = state.prizes; $("specialIn").value = state.special;
-    const nextIsGift = n - gifts >= ballsTotal;
-    $("batchIn").value = String(state.batch || 1); $("batchIn").disabled = nextIsGift || n >= total;
+    $("minIn").value = state.min; $("maxIn").value = state.max;
+    const cur = curGift(), left = cur ? leftOf(cur) : 0, nextIsGift = !!(cur && cur.special);
+    if ($("otherRow").hidden) renderGiftSel(cur);
+    $("batchIn").value = String(Math.max(1, Math.min(state.batch || 1, left || 1, 10))); $("batchIn").disabled = nextIsGift || !cur;
+    [...$("batchIn").options].forEach(o => { o.disabled = +o.value > Math.max(1, left); });
+    const lg = last && giftOf(last.g);
     $("reveal").classList.toggle("special", !!(last && isGift(last)));
-    $("revealLabel").textContent = last && isGift(last) ? "★ Regal especial" : "Número premiat";
+    $("revealLabel").textContent = !last ? "Número premiat" : (isGift(last) ? "★ " : "") + (lg ? label(lg) : isGift(last) ? "Regal especial" : "Número premiat");
     if (last) {
       setOdo(last.n);
-      $("sub").innerHTML = isGift(last)
-        ? `Regal especial per ${al(last.n, 1)} · ${gifts} de ${total - ballsTotal}`
-        : (lastK > 1 && n >= lastK ? `Han sortit ${state.drawn.slice(-lastK).map(d => `<b>${d.n}</b>`).join(", ")} · premis ${n - lastK + 1} a ${n} de ${total}`
-          : `Ha sortit ${el(last.n)} · premi ${n} de ${total}`) + (n - gifts === ballsTotal && !gifts && total > ballsTotal ? ` · <b>ara arriben els regals especials!</b>` : "");
+      const same = lastK > 1 && n >= lastK;
+      $("sub").innerHTML = (isGift(last) ? `Regal especial per ${al(last.n, 1)}`
+        : same ? `Han sortit ${state.drawn.slice(-lastK).map(d => `<b>${d.n}</b>`).join(", ")}` : `Ha sortit ${el(last.n)}`)
+        + ` · ${same ? `premis ${n - lastK + 1} a ${n}` : `premi ${n}`} de ${total}`;
     } else {
       setOdo(null); shift.classList.remove("hit", "rev");
-      $("sub").textContent = "Prem el botó per treure la primera bola";
+      $("sub").textContent = "Tria el regal i prem el botó";
     }
-    if (n >= total) { btn.disabled = true; drawTxt.textContent = "Sorteig complet"; }
+    if (!cur) { btn.disabled = true; drawTxt.textContent = "Sorteig complet"; }
     else if (!busy) { btn.disabled = false; drawTxt.textContent = nextIsGift ? "Treure regal especial" : "Treure bola"; }
     const h = $("history");
     if (!n) { h.innerHTML = '<span class="empty-note">Encara no ha sortit cap número.</span>'; return; }
     h.innerHTML = state.drawn.slice().reverse().map((d, i) => {
-      if (isGift(d)) return `<span class="chip gift-chip"><span class="box" style="--c1:${PAPERS[d.color % PAPERS.length][0]}"></span>${d.n}<i>#${n - i} · especial</i></span>`;
-      return `<span class="chip"><span class="dot" style="--c1:#e2c493;--c2:#b08d57;--c3:#5f4727"></span>${d.n}<i>#${n - i}</i></span>`;
+      const g = giftOf(d.g), t = g ? ` title="${esc(label(g))}"` : "";
+      if (isGift(d)) return `<span class="chip gift-chip"${t}><span class="box" style="--c1:${PAPERS[d.color % PAPERS.length][0]}"></span>${d.n}<i>#${n - i} · especial</i></span>`;
+      return `<span class="chip"${t}><span class="dot" style="--c1:#e2c493;--c2:#b08d57;--c3:#5f4727"></span>${d.n}<i>#${n - i}</i></span>`;
     }).join("");
   }
 
@@ -974,9 +1077,8 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   function settle(ds) {
     spinP.then(() => {
       renderPanel(true);
-      const total = totalPrizes(), gifts = state.drawn.filter(isGift).length;
       if (isGift(ds[0])) chime(true);
-      return showWow(ds, state.drawn.length, total, gifts, Math.min(state.special, total));
+      return showWow(ds);
     }).then(() => { busy = false; renderPanel(); });
   }
   function draw() {
@@ -984,16 +1086,16 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (busy) return;
     const taken = new Set(state.drawn.map(d => d.n)), ex = exSet(), pool = [];
     for (let k = state.min; k <= state.max; k++) if (!taken.has(k) && !ex.has(k)) pool.push(k);
-    const total = totalPrizes();
-    if (!pool.length || state.drawn.length >= total) return;
+    const g = curGift();
+    if (!pool.length || !g) return;
     busy = true; btn.disabled = true; drawTxt.textContent = "Sortejant…";
     ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
-    const ballsDone = state.drawn.filter(d => !isGift(d)).length, ballsLeft = total - state.special - ballsDone;
-    if (ballsLeft <= 0) { lastK = 1; dropGift(pool); return; }
+    if (g.special) { lastK = 1; dropGift(pool, g); return; }
+    const ballsLeft = leftOf(g);
     // Several balls per click: all are picked and saved now, then fall one after another
     const k = Math.max(1, Math.min(state.batch || 1, ballsLeft, pool.length)), ds = [];
     for (let i = 0; i < k; i++) {
-      const d = { n: pool.splice(randInt(pool.length), 1)[0], slot: freeSlot(), color: randInt(COLORS.length) };
+      const d = { n: pool.splice(randInt(pool.length), 1)[0], slot: freeSlot(), color: randInt(COLORS.length), g: g.id };
       state.drawn.push(d); ds.push(d);
     }
     lastK = k; save();
@@ -1022,8 +1124,8 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       }, i * 380);
     });
   }
-  function dropGift(pool) {
-    const d = { kind: "gift", n: pool[randInt(pool.length)], slot: freeGiftSlot(), color: randInt(PAPERS.length) };
+  function dropGift(pool, g) {
+    const d = { kind: "gift", n: pool[randInt(pool.length)], slot: freeGiftSlot(), color: randInt(PAPERS.length), g: g.id };
     spinP = spinTo(d.n);
     const el = makeGift(d, true);
     ballsEl.appendChild(el);
@@ -1051,20 +1153,47 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   });
 
   $("batchIn").onchange = e => { state.batch = parseInt(e.target.value, 10) || 1; save(); e.target.blur(); };
+  $("giftSel").onchange = e => {
+    if (busy) { renderPanel(); return; }
+    if (e.target.value === "__other") { $("otherRow").hidden = false; $("otherName").focus(); return; }
+    const g = giftOf(e.target.value); $("otherRow").hidden = true;
+    if (g) { state.sel = g.id; state.batch = Math.min(leftOf(g), 10); save(); }
+    e.target.blur(); renderPanel();
+  };
+  function addGift(name, qty, special, by) {
+    const g = { id: "x" + Date.now().toString(36) + randInt(1000), name, qty, by: by || "", special: !!special };
+    state.gifts.push(g); return g;
+  }
+  $("otherAdd").onclick = () => {
+    const name = $("otherName").value.trim(), qty = parseInt($("otherQty").value, 10);
+    if (!name) { $("otherNote").textContent = "Escriu el nom del regal."; return; }
+    if (!Number.isFinite(qty) || qty < 1 || qty > 50) { $("otherNote").textContent = "Les unitats han de ser entre 1 i 50."; return; }
+    const g = addGift(name, qty, $("otherSp").checked);
+    state.sel = g.id; state.batch = Math.min(qty, 10); save();
+    $("otherName").value = ""; $("otherQty").value = 1; $("otherSp").checked = false; $("otherRow").hidden = true;
+    $("otherNote").textContent = "Per a regals d'última hora: queden desats a la llista i ja els pots sortejar.";
+    renderBalls(); renderPanel(); renderGiftEd();
+  };
+  $("otherName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("otherAdd").click(); } });
 
   // ---------- Winners list ----------
+  // Winners grouped by gift, in the order of the gift list
+  function groups() {
+    const out = state.gifts.map(g => ({ g, ns: state.drawn.filter(d => d.g === g.id).map(d => d.n).sort((a, b) => a - b) })).filter(x => x.ns.length);
+    const orphan = state.drawn.filter(d => !giftOf(d.g)).map(d => d.n).sort((a, b) => a - b);
+    if (orphan.length) out.push({ g: null, ns: orphan });
+    return out;
+  }
   function listText() {
-    const balls = state.drawn.filter(d => !isGift(d)).map(d => d.n).sort((a, b) => a - b), gifts = state.drawn.filter(isGift).map(d => d.n);
-    return (gifts.length ? "Regals especials (per ordre de sortida): " + gifts.join(", ") + "\n" : "") + "Boles (de menor a major): " + balls.join(", ");
+    return groups().map(x => (x.g ? (x.g.special ? "★ " : "") + label(x.g) : "Sense regal assignat") + ": " + x.ns.join(", ")).join("\n");
   }
   function openList() {
     const order = new Map(state.drawn.map((d, i) => [d.n, i + 1]));
-    const balls = state.drawn.filter(d => !isGift(d)).map(d => d.n).sort((a, b) => a - b), gifts = state.drawn.filter(isGift).map(d => d.n);
     const cell = n => `<span>${n}<i>#${order.get(n)}</i></span>`;
     $("listCount").textContent = state.drawn.length ? `${state.drawn.length} de ${totalPrizes()}` : "";
     $("listBody").innerHTML = !state.drawn.length ? '<p class="empty-note">Encara no ha sortit cap número.</p>'
-      : (gifts.length ? `<section class="list-sec gifts"><h3>★ Regals especials · per ordre de sortida</h3><div class="list-grid">${gifts.map(cell).join("")}</div></section>` : "")
-      + (balls.length ? `<section class="list-sec" style="margin-top:22px"><h3>Boles · de menor a major</h3><div class="list-grid">${balls.map(cell).join("")}</div></section>` : "");
+      : groups().map(x => `<section class="list-sec${x.g && x.g.special ? " gifts" : ""}"><h3>${x.g ? (x.g.special ? "★ " : "") + esc(x.g.name) : "Sense regal assignat"}`
+        + `<small>${x.g ? (x.g.by ? esc(x.g.by) + " · " : "") + x.ns.length + " de " + x.g.qty : ""}</small></h3><div class="list-grid">${x.ns.map(cell).join("")}</div></section>`).join("");
     $("listCopy").textContent = "Copia la llista"; $("listCopy").hidden = !state.drawn.length;
     $("list").hidden = false; $("listClose").focus();
   }
@@ -1082,7 +1211,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     resetArea.innerHTML = '<button class="ghost danger" id="resetBtn" type="button">Reinicia el sorteig</button>';
     $("resetBtn").onclick = () => {
       resetArea.innerHTML = '<span class="confirm">Esborrar tots els números? <button class="ghost danger" id="yes" type="button">Sí, reinicia</button><button class="ghost" id="no" type="button">Cancel·la</button></span>';
-      $("yes").onclick = () => { lastK = 1; state.drawn = []; save(); renderBalls(); renderPanel(); showReset(); };
+      $("yes").onclick = () => { lastK = 1; state.drawn = []; state.sel = null; save(); renderBalls(); renderPanel(); showReset(); };
       $("no").onclick = showReset;
     };
   }
@@ -1092,22 +1221,52 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   $("applyBtn").onclick = () => {
     if (busy) return;
     const a = parseInt($("minIn").value, 10), b = parseInt($("maxIn").value, 10), note = $("setNote");
-    const pz = parseInt($("prizesIn").value, 10), sp = parseInt($("specialIn").value, 10);
     if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b <= a || b - a > 99999) { note.textContent = "Revisa el rang: «Fins a» ha de ser més gran que «Des de»."; return; }
-    const free = b - a + 1 - [...exSet()].filter(k => k >= a && k <= b).length;
-    if (!Number.isFinite(pz) || pz < 1 || pz > free) { note.textContent = `Els premis han de ser entre 1 i ${free} (números disponibles).`; return; }
-    if (!Number.isFinite(sp) || sp < 0 || sp > 10 || sp > pz) { note.textContent = "Els regals especials han de ser entre 0 i 10, i no més que els premis."; return; }
-    // Mid-raffle: what has already come out must still fit
-    const out = state.drawn.map(d => d.n), g = state.drawn.filter(isGift).length, bl = out.length - g;
+    const out = state.drawn.map(d => d.n);
     if (out.length) {
       const lo = Math.min(...out), hi = Math.max(...out);
       if (a > lo || b < hi) { note.textContent = `Ja han sortit números entre ${lo} i ${hi}: el rang els ha d'incloure.`; return; }
-      if (pz < out.length) { note.textContent = `Ja han sortit ${out.length} premis: no en pots posar menys.`; return; }
-      if (sp < g) { note.textContent = `Ja han sortit ${g} regals especials: no en pots posar menys.`; return; }
-      if (pz - sp < bl) { note.textContent = `Ja han sortit ${bl} boles: premis menys regals especials no pot ser inferior a ${bl}.`; return; }
     }
-    state.min = a; state.max = b; state.prizes = pz; state.special = sp; save(); renderPanel();
-    note.textContent = `Aplicat: ${pz} premis ${del(a)} ${al(b)}; els ${sp} últims són regals especials.`;
+    state.min = a; state.max = b; save(); renderPanel();
+    const free = b - a + 1 - [...exSet()].filter(k => k >= a && k <= b).length, tot = totalPrizes();
+    note.textContent = `Aplicat: números ${del(a)} ${al(b)}.` + (free < tot ? ` Atenció: només hi ha ${free} números per a ${tot} premis.` : "");
+  };
+  // Gift editor: one row per gift, saved as you type
+  function renderGiftEd() {
+    $("giftEd").innerHTML = state.gifts.map(g => `<div class="ge" data-id="${g.id}">`
+      + `<input class="ge-n" type="text" value="${esc(g.name)}" aria-label="Nom del regal">`
+      + `<input class="ge-b" type="text" value="${esc(g.by || "")}" placeholder="Proveïdor" aria-label="Proveïdor">`
+      + `<input class="ge-q" type="number" min="1" max="99" value="${g.qty}" aria-label="Unitats">`
+      + `<label class="chk"><input class="ge-s" type="checkbox"${g.special ? " checked" : ""}> especial</label>`
+      + `<button class="ghost ge-x" type="button" aria-label="Treu ${esc(g.name)}">✕</button></div>`).join("");
+  }
+  $("giftEd").addEventListener("change", e => {
+    const row = e.target.closest(".ge"), g = row && giftOf(row.dataset.id), note = $("giftNote");
+    if (!g || busy) { renderGiftEd(); return; }
+    const done = doneOf(g);
+    if (e.target.classList.contains("ge-n")) { const v = e.target.value.trim(); if (v) g.name = v; else e.target.value = g.name; }
+    else if (e.target.classList.contains("ge-b")) g.by = e.target.value.trim();
+    else if (e.target.classList.contains("ge-q")) {
+      const q = parseInt(e.target.value, 10);
+      if (!Number.isFinite(q) || q < Math.max(1, done) || q > 99) { e.target.value = g.qty; note.textContent = done ? `D'aquest regal ja n'han sortit ${done}: no en pots posar menys.` : "Les unitats han de ser entre 1 i 99."; return; }
+      g.qty = q;
+    } else if (e.target.classList.contains("ge-s")) {
+      if (done) { e.target.checked = g.special; note.textContent = "Aquest regal ja ha començat a sortir: no es pot canviar de tipus."; return; }
+      g.special = e.target.checked;
+    }
+    save(); renderBalls(); renderPanel(); note.textContent = `Desat. Total: ${totalPrizes()} premis (${specialTotal()} especials).`;
+  });
+  $("giftEd").addEventListener("click", e => {
+    if (!e.target.classList.contains("ge-x") || busy) return;
+    const g = giftOf(e.target.closest(".ge").dataset.id), note = $("giftNote");
+    if (doneOf(g)) { note.textContent = "Aquest regal ja ha sortit: no es pot treure."; return; }
+    state.gifts = state.gifts.filter(x => x !== g); save(); renderGiftEd(); renderBalls(); renderPanel();
+    note.textContent = `Tret «${g.name}». Total: ${totalPrizes()} premis.`;
+  });
+  $("giftAdd").onclick = () => {
+    addGift("Regal nou", 1, false); save(); renderGiftEd(); renderPanel();
+    const rows = $("giftEd").querySelectorAll(".ge-n"), last = rows[rows.length - 1];
+    last.scrollIntoView({ block: "nearest" }); last.focus(); last.select();
   };
   $("exclBtn").onclick = () => {
     const note = $("exclNote"), set = new Set(), bad = [];
@@ -1120,7 +1279,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (bad.length) { note.textContent = `No entenc: ${bad.join(", ")}. Escriu números separats per comes o intervals com 351-360.`; return; }
     const inRange = [...set].filter(k => k >= state.min && k <= state.max);
     const left = state.max - state.min + 1 - inRange.length;
-    if (left < state.prizes) { note.textContent = `Queden ${left} números disponibles i hi ha ${state.prizes} premis. Treu exclusions o redueix els premis.`; return; }
+    if (left < totalPrizes()) { note.textContent = `Queden ${left} números disponibles i hi ha ${totalPrizes()} premis. Treu exclusions o redueix els regals.`; return; }
     const taken = new Set(state.drawn.map(d => d.n)), late = inRange.filter(k => taken.has(k));
     state.excluded = [...set].sort((x, y) => x - y); save(); $("exclIn").value = exclText(); renderPanel();
     note.textContent = (inRange.length ? `Desat: ${inRange.length} ${inRange.length === 1 ? "número exclòs" : "números exclosos"}; ${left} entren al sorteig.` : "Desat: cap número exclòs.")
@@ -1148,7 +1307,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   // ---------- Boot ----------
   sizeCanvases(); drawTree(); drawLights(0);
   if (document.fonts && document.fonts.load) document.fonts.load('500 22px "Jost"').then(() => drawTree()).catch(() => {});
-  renderBalls(); renderPanel();
+  renderBalls(); renderPanel(); renderGiftEd();
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { sizeCanvases(); drawTree(); drawLights(performance.now()); }, 200); });
 
