@@ -438,7 +438,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         <select id="giftSel" aria-label="Regal que se sorteja ara"></select>
         <div class="row" id="otherRow" hidden>
           <label class="wide" for="otherName">Nom del regal<input id="otherName" type="text" autocomplete="off" placeholder="Ex.: Targeta MediaMarkt 50 €"></label>
-          <label for="otherQty">Unitats<input id="otherQty" type="number" min="1" max="50" value="1"></label>
+          <label for="otherQty">Unitats<input id="otherQty" type="number" min="1" max="20" value="1"></label>
           <label class="chk"><input id="otherSp" type="checkbox"> Especial (caixa)</label>
           <button class="ghost" id="otherAdd" type="button">Afegeix</button>
           <span class="note" id="otherNote">Per a regals d'última hora: queden desats a la llista i ja els pots sortejar.</span>
@@ -447,11 +447,6 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
       <div class="draw-row">
         <button class="draw" id="drawBtn" type="button"><span class="led" aria-hidden="true"></span><span id="drawTxt">Treure bola</span></button>
-        <label class="batch" for="batchIn" title="Quants números surten cada vegada">Alhora
-          <select id="batchIn" aria-label="Quants números surten cada vegada que es prem el botó">
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-          </select>
-        </label>
       </div>
       <div class="hint">També amb la barra espaiadora</div>
 
@@ -1018,14 +1013,14 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (!g || !leftOf(g)) {
       g = state.gifts.find(x => !x.special && leftOf(x)) || state.gifts.find(x => leftOf(x)) || null;
       const id = g ? g.id : null;
-      if (state.sel !== id) { state.sel = id; state.batch = g ? Math.min(leftOf(g), 10) : 1; save(); }
+      if (state.sel !== id) { state.sel = id; save(); }
     }
     return g;
   }
   function renderGiftSel(cur) {
     const opt = g => {
       const l = leftOf(g);
-      return `<option value="${g.id}"${l ? "" : " disabled"}${cur && g.id === cur.id ? " selected" : ""}>${l ? "" : "✓ "}${esc(label(g))} · ${l ? (g.qty > 1 ? `queden ${l} de ${g.qty}` : "1 unitat") : "sortejat"}</option>`;
+      return `<option value="${g.id}"${l ? "" : " disabled"}${cur && g.id === cur.id ? " selected" : ""}>${l ? "" : "✓ "}${esc(label(g))}${l ? (g.qty > 1 ? ` · ${g.qty} unitats` : "") : " · sortejat"}</option>`;
     };
     const norm = state.gifts.filter(g => !g.special), sp = state.gifts.filter(g => g.special);
     $("giftSel").innerHTML = (cur ? "" : '<option value="" selected disabled>Tots els regals sortejats</option>')
@@ -1046,8 +1041,6 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     $("minIn").value = state.min; $("maxIn").value = state.max;
     const cur = curGift(), left = cur ? leftOf(cur) : 0, nextIsGift = !!(cur && cur.special);
     if ($("otherRow").hidden) renderGiftSel(cur);
-    $("batchIn").value = String(Math.max(1, Math.min(state.batch || 1, left || 1, 10))); $("batchIn").disabled = nextIsGift || !cur;
-    [...$("batchIn").options].forEach(o => { o.disabled = +o.value > Math.max(1, left); });
     const lg = last && giftOf(last.g);
     $("reveal").classList.toggle("special", !!(last && isGift(last)));
     $("revealLabel").textContent = !last ? "Número premiat" : (isGift(last) ? "★ " : "") + (lg ? label(lg) : isGift(last) ? "Regal especial" : "Número premiat");
@@ -1093,7 +1086,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (g.special) { lastK = 1; dropGift(pool, g); return; }
     const ballsLeft = leftOf(g);
     // Several balls per click: all are picked and saved now, then fall one after another
-    const k = Math.max(1, Math.min(state.batch || 1, ballsLeft, pool.length)), ds = [];
+    const k = Math.max(1, Math.min(ballsLeft, pool.length)), ds = [];
     for (let i = 0; i < k; i++) {
       const d = { n: pool.splice(randInt(pool.length), 1)[0], slot: freeSlot(), color: randInt(COLORS.length), g: g.id };
       state.drawn.push(d); ds.push(d);
@@ -1152,12 +1145,11 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if ((e.code === "Space" || e.key === "Enter") && !/INPUT|BUTTON|SUMMARY|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); draw(); }
   });
 
-  $("batchIn").onchange = e => { state.batch = parseInt(e.target.value, 10) || 1; save(); e.target.blur(); };
   $("giftSel").onchange = e => {
     if (busy) { renderPanel(); return; }
     if (e.target.value === "__other") { $("otherRow").hidden = false; $("otherName").focus(); return; }
     const g = giftOf(e.target.value); $("otherRow").hidden = true;
-    if (g) { state.sel = g.id; state.batch = Math.min(leftOf(g), 10); save(); }
+    if (g) { state.sel = g.id; save(); }
     e.target.blur(); renderPanel();
   };
   function addGift(name, qty, special, by) {
@@ -1167,9 +1159,9 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   $("otherAdd").onclick = () => {
     const name = $("otherName").value.trim(), qty = parseInt($("otherQty").value, 10);
     if (!name) { $("otherNote").textContent = "Escriu el nom del regal."; return; }
-    if (!Number.isFinite(qty) || qty < 1 || qty > 50) { $("otherNote").textContent = "Les unitats han de ser entre 1 i 50."; return; }
+    if (!Number.isFinite(qty) || qty < 1 || qty > 20) { $("otherNote").textContent = "Les unitats han de ser entre 1 i 20."; return; }
     const g = addGift(name, qty, $("otherSp").checked);
-    state.sel = g.id; state.batch = Math.min(qty, 10); save();
+    state.sel = g.id; save();
     $("otherName").value = ""; $("otherQty").value = 1; $("otherSp").checked = false; $("otherRow").hidden = true;
     $("otherNote").textContent = "Per a regals d'última hora: queden desats a la llista i ja els pots sortejar.";
     renderBalls(); renderPanel(); renderGiftEd();
