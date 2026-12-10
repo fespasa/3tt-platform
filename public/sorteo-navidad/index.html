@@ -191,6 +191,11 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   width: 110px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
   background: #0d1015; color: var(--fg); font: 600 17px var(--num);
 }
+.row input[type=text] {
+  width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: #0d1015; color: var(--fg); font: 600 17px var(--num); letter-spacing: .04em;
+}
+.row label.wide { flex: 1 1 240px; }
 .note { font-size: 12px; color: var(--muted); flex-basis: 100%; }
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -374,6 +379,11 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
             <span class="note" id="setNote">Els últims premis són els regals especials. Només es pot canviar abans de començar o després de reiniciar.</span>
           </div>
           <div class="row">
+            <label class="wide" for="exclIn">Números exclosos (no entren al sorteig)<input id="exclIn" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 13, 45, 351-360"></label>
+            <button class="ghost" id="exclBtn" type="button">Desa les exclusions</button>
+            <span class="note" id="exclNote">Números que no s'han repartit. Separa'ls amb comes; un interval s'escriu 351-360. Es pot canviar en qualsevol moment.</span>
+          </div>
+          <div class="row">
             <span class="ghost file">Canvia el logo<input id="logoIn" type="file" accept="image/*" aria-label="Canvia el logo"></span>
             <button class="ghost" id="logoClear" type="button" hidden>Torna al logo de Nayox</button>
             <span class="note" id="logoNote">Per defecte es mostra el logo de Nayox. Si en puges un altre (PNG o SVG amb fons transparent), es desa en aquest navegador.</span>
@@ -416,6 +426,23 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   let state = { min: 1, max: 500, prizes: 50, special: 10, drawn: [] };
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.drawn) && s.max > s.min) state = Object.assign(state, s); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  // Numbers that were never handed out: kept out of the pool
+  const exSet = () => new Set(Array.isArray(state.excluded) ? state.excluded : []);
+  function totalPrizes() {
+    const ex = exSet(), taken = new Set(state.drawn.map(d => d.n));
+    let c = 0;
+    for (let k = state.min; k <= state.max; k++) if (!ex.has(k) || taken.has(k)) c++;
+    return Math.min(state.prizes, c);
+  }
+  function exclText() {
+    const a = [...exSet()].sort((x, y) => x - y), out = [];
+    for (let i = 0; i < a.length; i++) {
+      let j = i; while (a[j + 1] === a[j] + 1) j++;
+      out.push(j > i + 1 ? a[i] + "-" + a[j] : a[i]); if (j > i + 1) i = j;
+    }
+    return out.join(", ");
+  }
 
   function randInt(n) {
     const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
@@ -843,13 +870,15 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   // ---------- Panel ----------
   let busy = false;
   function renderPanel(animate) {
-    const total = Math.min(state.prizes, state.max - state.min + 1), n = state.drawn.length, last = state.drawn[n - 1];
+    const total = totalPrizes(), n = state.drawn.length, last = state.drawn[n - 1];
     const ballsTotal = Math.max(0, total - state.special), gifts = state.drawn.filter(isGift).length;
     $("sDrawn").textContent = `${n} / ${total}`;
     $("sBalls").textContent = `${n - gifts} / ${ballsTotal}`;
     $("sSpecial").textContent = `${gifts} / ${total - ballsTotal}`;
     $("sBar").style.width = (n / total * 100) + "%";
-    $("rangeTag").textContent = `${total} premis · números ${del(state.min)} ${al(state.max)}`;
+    const nEx = [...exSet()].filter(k => k >= state.min && k <= state.max).length;
+    $("rangeTag").textContent = `${total} premis · números ${del(state.min)} ${al(state.max)}` + (nEx ? ` · ${nEx} ${nEx === 1 ? "exclòs" : "exclosos"}` : "");
+    if (document.activeElement !== $("exclIn")) $("exclIn").value = exclText();
     $("minIn").value = state.min; $("maxIn").value = state.max; $("prizesIn").value = state.prizes; $("specialIn").value = state.special;
     $("minIn").disabled = $("maxIn").disabled = $("prizesIn").disabled = $("specialIn").disabled = $("applyBtn").disabled = n > 0;
     const nextIsGift = n >= ballsTotal;
@@ -879,7 +908,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   function settle(d) {
     spinP.then(() => {
       renderPanel(true);
-      const total = Math.min(state.prizes, state.max - state.min + 1), gifts = state.drawn.filter(isGift).length;
+      const total = totalPrizes(), gifts = state.drawn.filter(isGift).length;
       if (isGift(d)) chime(true);
       return showWow(d, state.drawn.length, total, gifts, Math.min(state.special, total));
     }).then(() => { busy = false; renderPanel(); });
@@ -887,9 +916,9 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   function draw() {
     if (wowClose) { wowClose(); return; }
     if (busy) return;
-    const taken = new Set(state.drawn.map(d => d.n)), pool = [];
-    for (let k = state.min; k <= state.max; k++) if (!taken.has(k)) pool.push(k);
-    const total = Math.min(state.prizes, state.max - state.min + 1);
+    const taken = new Set(state.drawn.map(d => d.n)), ex = exSet(), pool = [];
+    for (let k = state.min; k <= state.max; k++) if (!taken.has(k) && !ex.has(k)) pool.push(k);
+    const total = totalPrizes();
     if (!pool.length || state.drawn.length >= total) return;
     busy = true; btn.disabled = true; drawTxt.textContent = "Sortejant…";
     ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
@@ -959,10 +988,29 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     const a = parseInt($("minIn").value, 10), b = parseInt($("maxIn").value, 10), note = $("setNote");
     const pz = parseInt($("prizesIn").value, 10), sp = parseInt($("specialIn").value, 10);
     if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b <= a || b - a > 99999) { note.textContent = "Revisa el rang: «Fins a» ha de ser més gran que «Des de»."; return; }
-    if (!Number.isFinite(pz) || pz < 1 || pz > b - a + 1) { note.textContent = `Els premis han de ser entre 1 i ${b - a + 1}.`; return; }
+    const free = b - a + 1 - [...exSet()].filter(k => k >= a && k <= b).length;
+    if (!Number.isFinite(pz) || pz < 1 || pz > free) { note.textContent = `Els premis han de ser entre 1 i ${free} (números disponibles).`; return; }
     if (!Number.isFinite(sp) || sp < 0 || sp > 10 || sp > pz) { note.textContent = "Els regals especials han de ser entre 0 i 10, i no més que els premis."; return; }
     state.min = a; state.max = b; state.prizes = pz; state.special = sp; save(); renderPanel();
     note.textContent = `Aplicat: ${pz} premis ${del(a)} ${al(b)}; els ${sp} últims són regals especials.`;
+  };
+  $("exclBtn").onclick = () => {
+    const note = $("exclNote"), set = new Set(), bad = [];
+    for (const tok of $("exclIn").value.split(/[\s,;]+/).filter(Boolean)) {
+      const m = /^(\d+)(?:-(\d+))?$/.exec(tok);
+      const lo = m && +m[1], hi = m && (m[2] ? +m[2] : +m[1]);
+      if (!m || hi < lo || hi - lo > 99999) { bad.push(tok); continue; }
+      for (let k = lo; k <= hi; k++) set.add(k);
+    }
+    if (bad.length) { note.textContent = `No entenc: ${bad.join(", ")}. Escriu números separats per comes o intervals com 351-360.`; return; }
+    const inRange = [...set].filter(k => k >= state.min && k <= state.max);
+    const left = state.max - state.min + 1 - inRange.length;
+    if (left < state.prizes) { note.textContent = `Queden ${left} números disponibles i hi ha ${state.prizes} premis. Treu exclusions o redueix els premis.`; return; }
+    const taken = new Set(state.drawn.map(d => d.n)), late = inRange.filter(k => taken.has(k));
+    state.excluded = [...set].sort((x, y) => x - y); save(); $("exclIn").value = exclText(); renderPanel();
+    note.textContent = (inRange.length ? `Desat: ${inRange.length} ${inRange.length === 1 ? "número exclòs" : "números exclosos"}; ${left} entren al sorteig.` : "Desat: cap número exclòs.")
+      + (set.size > inRange.length ? (set.size - inRange.length === 1 ? " 1 és fora del rang i no compta." : ` ${set.size - inRange.length} són fora del rang i no compten.`) : "")
+      + (late.length ? ` Ja havien sortit abans: ${late.join(", ")}.` : "");
   };
   function showLogo(src) {
     const img = $("logoImg");
