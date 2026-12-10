@@ -1000,7 +1000,13 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     ["#6e0f22", "radial-gradient(rgba(255,255,255,.16) .18cqw, rgba(255,255,255,0) .24cqw) 0 0 / 1.1cqw 1.1cqw", "#ffe08a", "#a87a1e"],
     ["#1d1f24", "repeating-linear-gradient(45deg, rgba(108,195,184,.18) 0 .4cqw, rgba(0,0,0,0) .4cqw 1.2cqw)", "#6cc3b8", "#2c6a63"]
   ];
-  function giftPos(slot) { return GIFT_SLOTS[slot] || [CX + ((slot * 97) % 600) - 300, 960, 9, 1]; }
+  // Up to 10 boxes use the hand-placed spots; with more, two evenly spaced rows of smaller boxes
+  const giftN = () => Math.max(specialTotal(), state.drawn.filter(d => d.kind === "gift").length, ...state.drawn.filter(d => d.kind === "gift").map(d => d.slot + 1));
+  function giftPos(slot) {
+    const n = giftN(); if (n <= GIFT_SLOTS.length) return GIFT_SLOTS[slot] || GIFT_SLOTS[slot % GIFT_SLOTS.length];
+    const back = Math.floor(n / 2), front = n - back, row = slot < back ? 0 : 1, per = row ? front : back, col = row ? slot - back : slot, gap = 700 / per;
+    return [CX - 350 + (col + .5) * gap, row ? 978 : 885, Math.min(row ? 12.5 : 10.5, gap / 8.6 * .92), row];
+  }
   function makeGift(d, latest) {
     const [x, y, w, row] = giftPos(d.slot), p = PAPERS[d.color % PAPERS.length];
     const el = document.createElement("div");
@@ -1013,8 +1019,9 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
   function freeGiftSlot() {
     const used = new Set(state.drawn.filter(d => d.kind === "gift").map(d => d.slot));
-    const free = GIFT_SLOTS.map((_, i) => i).filter(i => !used.has(i));
-    return free.length ? free[randInt(free.length)] : GIFT_SLOTS.length + used.size;
+    const n = Math.max(GIFT_SLOTS.length, specialTotal(), used.size + 1), free = [];
+    for (let i = 0; i < n; i++) if (!used.has(i)) free.push(i);
+    return free[randInt(free.length)];
   }
   const isGift = d => d.kind === "gift";
   function renderBalls() {
@@ -1097,7 +1104,8 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     const taken = new Set(state.drawn.map(d => d.n)), ex = exSet(), pool = [];
     for (let k = state.min; k <= state.max; k++) if (!taken.has(k) && !ex.has(k)) pool.push(k);
     const g = curGift();
-    if (!pool.length || !g) return;
+    if (g && !pool.length) { $("sub").textContent = "No queden números disponibles: amplia el rang o treu exclusions als ajustos."; return; }
+    if (!g) return;
     busy = true; btn.disabled = true; drawTxt.textContent = "Sortejant…";
     ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
     if (g.special) { lastK = 1; dropGift(pool, g); return; }
