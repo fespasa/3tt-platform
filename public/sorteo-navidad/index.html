@@ -99,6 +99,9 @@ header {
 .orn.latest svg { filter: drop-shadow(0 0 calc(var(--s) * .12) rgba(255,207,122,.95)) drop-shadow(0 0 calc(var(--s) * .3) rgba(255,207,122,.6)); }
 .orn.big { --s: min(46vmin, 420px); position: relative; margin: 14% 0 0; left: auto; top: auto; }
 .orn.big .str { display: none; }
+.wow-obj.multi { display: flex; flex-wrap: wrap; justify-content: center; gap: 3vmin 4vmin; max-width: min(94vw, 1300px); }
+.wow-obj.multi .orn.big { margin: 4% 0 0; }
+.wow-obj.multi > * { animation-delay: calc(1s + var(--i, 0) * .15s); }
 
 /* ---- Console ---- */
 .console { display: grid; gap: 18px; }
@@ -155,6 +158,20 @@ header {
 .draw:disabled { cursor: not-allowed; filter: grayscale(.8) brightness(.7); }
 .draw:disabled .led { animation: none; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.draw-row { display: flex; gap: 12px; align-items: stretch; }
+.draw-row .draw { flex: 1 1 auto; min-width: 0; }
+.batch {
+  flex: 0 0 auto; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 8px 14px 8px 18px;
+  border-radius: 999px; border: 1px solid #3c444e; background: linear-gradient(180deg, #23282f, #121519);
+  font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); cursor: pointer;
+}
+.batch select {
+  appearance: auto; background: transparent; border: 0; color: #fff; cursor: pointer;
+  font: 700 24px var(--num); letter-spacing: .02em; padding: 0 2px; text-align: center;
+}
+.batch select option { background: #121519; color: #fff; font-size: 16px; }
+.batch:has(select:disabled) { opacity: .5; cursor: not-allowed; }
+@media (max-width: 420px) { .draw { font-size: 16px; padding: 16px 14px; letter-spacing: .1em; } }
 .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: -8px; }
 
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -200,6 +217,25 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
+.panel-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#list {
+  position: fixed; inset: 0; z-index: 60; overflow: auto; background: #05070a;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+  animation: wowFade .2s ease-out;
+}
+.list-in { max-width: 1400px; margin: 0 auto; display: grid; gap: 22px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.list-head h2 { margin: 0; font: 400 clamp(18px, 3vmin, 30px) var(--brand); letter-spacing: .2em; text-transform: uppercase; }
+.list-head h2 small { font: 500 .55em var(--body); letter-spacing: .06em; color: var(--muted); text-transform: none; margin-left: 10px; }
+.list-sec h3 { margin: 0 0 10px; font: 600 13px var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.list-sec.gifts h3 { color: var(--gold); }
+.list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(74px, 9vw, 128px), 1fr)); gap: 10px; }
+.list-grid span {
+  display: grid; justify-items: center; padding: 10px 4px 8px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.04); font: 700 clamp(26px, 4.2vw, 54px)/1 var(--num); font-variant-numeric: tabular-nums;
+}
+.list-grid span i { font: 500 11px var(--body); font-style: normal; letter-spacing: .08em; color: var(--muted); margin-top: 4px; }
+.list-sec.gifts .list-grid span { border-color: rgba(255,207,122,.6); color: var(--gold); background: rgba(255,207,122,.07); }
 [hidden] { display: none !important; }
 /* ---- Full-screen reveal ---- */
 #wow {
@@ -317,6 +353,18 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     <div class="wow-hint">Prem a qualsevol lloc per continuar</div>
   </div>
 </div>
+<div id="list" hidden role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="list-in">
+    <div class="list-head">
+      <h2 id="listTitle">Números premiats<small id="listCount"></small></h2>
+      <div class="panel-actions">
+        <button class="ghost" id="listCopy" type="button">Copia la llista</button>
+        <button class="ghost" id="listClose" type="button">Tanca</button>
+      </div>
+    </div>
+    <div id="listBody"></div>
+  </div>
+</div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
@@ -350,7 +398,14 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
         <div class="sub" id="sub">Prem el botó per treure la primera bola</div>
       </section>
 
-      <button class="draw" id="drawBtn" type="button"><span class="led" aria-hidden="true"></span><span id="drawTxt">Treure bola</span></button>
+      <div class="draw-row">
+        <button class="draw" id="drawBtn" type="button"><span class="led" aria-hidden="true"></span><span id="drawTxt">Treure bola</span></button>
+        <label class="batch" for="batchIn" title="Quants números surten cada vegada">Alhora
+          <select id="batchIn" aria-label="Quants números surten cada vegada que es prem el botó">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option>
+          </select>
+        </label>
+      </div>
       <div class="hint">També amb la barra espaiadora</div>
 
       <div class="stats">
@@ -362,13 +417,16 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
       <section class="card panel">
         <div class="panel-head">
           <span class="label">Números sortejats · l'últim primer</span>
-          <div id="resetArea"></div>
+          <div class="panel-actions">
+            <button class="ghost" id="listBtn" type="button">Mostra la llista</button>
+            <div id="resetArea"></div>
+          </div>
         </div>
         <div class="history" id="history"></div>
       </section>
 
       <details class="card panel">
-        <summary>Ajustos: rang, logo i so</summary>
+        <summary>Ajustos: rang, premis, exclusions, logo i so</summary>
         <div class="settings">
           <div class="row">
             <label for="minIn">Des de<input id="minIn" type="number" min="1" value="1"></label>
@@ -376,7 +434,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
             <label for="prizesIn">Premis<input id="prizesIn" type="number" min="2" value="50"></label>
             <label for="specialIn">Regals especials<input id="specialIn" type="number" min="0" max="10" value="10"></label>
             <button class="ghost" id="applyBtn" type="button">Aplica</button>
-            <span class="note" id="setNote">Els últims premis són els regals especials. Només es pot canviar abans de començar o després de reiniciar.</span>
+            <span class="note" id="setNote">Els últims premis són els regals especials (màxim 10). Es pot canviar en qualsevol moment, també a mig sorteig.</span>
           </div>
           <div class="row">
             <label class="wide" for="exclIn">Números exclosos (no entren al sorteig)<input id="exclIn" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 13, 45, 351-360"></label>
@@ -778,26 +836,33 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   // ---------- Full-screen reveal ----------
   const wow = $("wow"), fw = $("fw");
   let wowClose = null;
-  function showWow(d, idx, total, gIdx, gTotal) {
+  function showWow(ds, idx, total, gIdx, gTotal) {
     if (reduce) return Promise.resolve();
     return new Promise(res => {
-      const gift = isGift(d);
+      const d = ds[0], k = ds.length, gift = isGift(d), box = $("wowObj");
       wow.classList.toggle("gift-wow", gift); wow.classList.remove("out");
-      $("wowKicker").textContent = gift ? `★ Regal especial ${gIdx} de ${gTotal} ★` : `Premi ${idx} de ${total}`;
-      const obj = gift ? makeGift(d, false) : makeBall(d, false);
-      obj.classList.remove("sway"); obj.classList.add("big"); obj.style.left = obj.style.top = ""; obj.style.zIndex = "";
-      if (gift) obj.style.setProperty("--w", "min(52vmin, 440px)");
-      $("wowObj").innerHTML = ""; $("wowObj").appendChild(obj);
-      $("wowSub").innerHTML = `Enhorabona al número <b>${d.n}</b>!`;
+      $("wowKicker").textContent = gift ? `★ Regal especial ${gIdx} de ${gTotal} ★`
+        : k > 1 ? `Premis ${idx - k + 1} a ${idx} de ${total}` : `Premi ${idx} de ${total}`;
+      box.innerHTML = ""; box.classList.toggle("multi", k > 1);
+      ds.forEach((x, i) => {
+        const obj = gift ? makeGift(x, false) : makeBall(x, false);
+        obj.classList.remove("sway"); obj.classList.add("big"); obj.style.left = obj.style.top = ""; obj.style.zIndex = "";
+        obj.style.setProperty("--i", i);
+        if (gift) obj.style.setProperty("--w", "min(52vmin, 440px)");
+        else if (k > 1) obj.style.setProperty("--s", k <= 3 ? "min(30vmin, 26vw, 300px)" : k <= 6 ? "min(24vmin, 22vw, 240px)" : "min(19vmin, 17vw, 190px)");
+        box.appendChild(obj);
+      });
+      const nums = ds.map(x => `<b>${x.n}</b>`);
+      $("wowSub").innerHTML = k > 1 ? `Enhorabona als números ${nums.slice(0, -1).join(", ")} i ${nums[k - 1]}!` : `Enhorabona al número <b>${d.n}</b>!`;
       wow.hidden = false;
       const stop = fireworks(gift);
       let closed = false;
       const close = () => {
         if (closed) return; closed = true; clearTimeout(timer); wowClose = null;
         wow.classList.add("out");
-        setTimeout(() => { wow.hidden = true; $("wowObj").innerHTML = ""; stop(); res(); }, 300);
+        setTimeout(() => { wow.hidden = true; box.innerHTML = ""; stop(); res(); }, 300);
       };
-      const timer = setTimeout(close, gift ? 4200 : 3000);
+      const timer = setTimeout(close, gift ? 4200 : 3000 + (k - 1) * 1500);
       wowClose = close;
     });
   }
@@ -868,7 +933,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   }
 
   // ---------- Panel ----------
-  let busy = false;
+  let busy = false, lastK = 1;
   function renderPanel(animate) {
     const total = totalPrizes(), n = state.drawn.length, last = state.drawn[n - 1];
     const ballsTotal = Math.max(0, total - state.special), gifts = state.drawn.filter(isGift).length;
@@ -880,15 +945,16 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     $("rangeTag").textContent = `${total} premis · números ${del(state.min)} ${al(state.max)}` + (nEx ? ` · ${nEx} ${nEx === 1 ? "exclòs" : "exclosos"}` : "");
     if (document.activeElement !== $("exclIn")) $("exclIn").value = exclText();
     $("minIn").value = state.min; $("maxIn").value = state.max; $("prizesIn").value = state.prizes; $("specialIn").value = state.special;
-    $("minIn").disabled = $("maxIn").disabled = $("prizesIn").disabled = $("specialIn").disabled = $("applyBtn").disabled = n > 0;
-    const nextIsGift = n >= ballsTotal;
+    const nextIsGift = n - gifts >= ballsTotal;
+    $("batchIn").value = String(state.batch || 1); $("batchIn").disabled = nextIsGift || n >= total;
     $("reveal").classList.toggle("special", !!(last && isGift(last)));
     $("revealLabel").textContent = last && isGift(last) ? "★ Regal especial" : "Número premiat";
     if (last) {
       setOdo(last.n);
       $("sub").innerHTML = isGift(last)
         ? `Regal especial per ${al(last.n, 1)} · ${gifts} de ${total - ballsTotal}`
-        : `Ha sortit ${el(last.n)} · premi ${n} de ${total}` + (n === ballsTotal && total > ballsTotal ? ` · <b>ara arriben els regals especials!</b>` : "");
+        : (lastK > 1 && n >= lastK ? `Han sortit ${state.drawn.slice(-lastK).map(d => `<b>${d.n}</b>`).join(", ")} · premis ${n - lastK + 1} a ${n} de ${total}`
+          : `Ha sortit ${el(last.n)} · premi ${n} de ${total}`) + (n - gifts === ballsTotal && !gifts && total > ballsTotal ? ` · <b>ara arriben els regals especials!</b>` : "");
     } else {
       setOdo(null); shift.classList.remove("hit", "rev");
       $("sub").textContent = "Prem el botó per treure la primera bola";
@@ -905,12 +971,12 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
   // ---------- Draw ----------
   let spinP = Promise.resolve();
-  function settle(d) {
+  function settle(ds) {
     spinP.then(() => {
       renderPanel(true);
       const total = totalPrizes(), gifts = state.drawn.filter(isGift).length;
-      if (isGift(d)) chime(true);
-      return showWow(d, state.drawn.length, total, gifts, Math.min(state.special, total));
+      if (isGift(ds[0])) chime(true);
+      return showWow(ds, state.drawn.length, total, gifts, Math.min(state.special, total));
     }).then(() => { busy = false; renderPanel(); });
   }
   function draw() {
@@ -922,27 +988,39 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     if (!pool.length || state.drawn.length >= total) return;
     busy = true; btn.disabled = true; drawTxt.textContent = "Sortejant…";
     ballsEl.querySelectorAll(".latest").forEach(b => b.classList.remove("latest"));
-    if (state.drawn.length >= total - state.special) { dropGift(pool); return; }
-    const d = { n: pool[randInt(pool.length)], slot: freeSlot(), color: randInt(COLORS.length) };
-    spinP = spinTo(d.n);
-    const el = makeBall(d, true);
-    el.classList.remove("sway");
-    ballsEl.appendChild(el);
-    const [x, y] = posOf(d.slot);
-    const done = () => {
-      if (!reduce) el.classList.add("sway");
-      state.drawn.push(d); save();
-      burst(x, y); chime(); settle(d);
-    };
-    if (reduce) { done(); return; }
-    const top = y / 10;
-    el.animate([
-      { top: "-14%", transform: "rotate(-30deg)", offset: 0 },
-      { top: top + "%", transform: "rotate(14deg)", offset: .66, easing: "ease-out" },
-      { top: (top - 2.2) + "%", transform: "rotate(-8deg)", offset: .8, easing: "ease-in" },
-      { top: top + "%", transform: "rotate(4deg)", offset: .92 },
-      { top: top + "%", transform: "rotate(0deg)", offset: 1 }
-    ], { duration: 1700, easing: "cubic-bezier(.5,0,.9,.5)" }).onfinish = done;
+    const ballsDone = state.drawn.filter(d => !isGift(d)).length, ballsLeft = total - state.special - ballsDone;
+    if (ballsLeft <= 0) { lastK = 1; dropGift(pool); return; }
+    // Several balls per click: all are picked and saved now, then fall one after another
+    const k = Math.max(1, Math.min(state.batch || 1, ballsLeft, pool.length)), ds = [];
+    for (let i = 0; i < k; i++) {
+      const d = { n: pool.splice(randInt(pool.length), 1)[0], slot: freeSlot(), color: randInt(COLORS.length) };
+      state.drawn.push(d); ds.push(d);
+    }
+    lastK = k; save();
+    spinP = spinTo(ds[k - 1].n);
+    let landed = 0;
+    ds.forEach((d, i) => {
+      const el = makeBall(d, true);
+      el.classList.remove("sway");
+      const [x, y] = posOf(d.slot);
+      const done = () => {
+        if (!reduce) el.classList.add("sway");
+        burst(x, y); chime();
+        if (++landed === k) settle(ds);
+      };
+      if (reduce) { ballsEl.appendChild(el); done(); return; }
+      const top = y / 10;
+      setTimeout(() => {
+        ballsEl.appendChild(el);
+        el.animate([
+          { top: "-14%", transform: "rotate(-30deg)", offset: 0 },
+          { top: top + "%", transform: "rotate(14deg)", offset: .66, easing: "ease-out" },
+          { top: (top - 2.2) + "%", transform: "rotate(-8deg)", offset: .8, easing: "ease-in" },
+          { top: top + "%", transform: "rotate(4deg)", offset: .92 },
+          { top: top + "%", transform: "rotate(0deg)", offset: 1 }
+        ], { duration: 1700, easing: "cubic-bezier(.5,0,.9,.5)" }).onfinish = done;
+      }, i * 380);
+    });
   }
   function dropGift(pool) {
     const d = { kind: "gift", n: pool[randInt(pool.length)], slot: freeGiftSlot(), color: randInt(PAPERS.length) };
@@ -952,7 +1030,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     const [x, y] = giftPos(d.slot);
     const done = () => {
       state.drawn.push(d); save();
-      burst(x, y - 40, true); chime(true); settle(d);
+      burst(x, y - 40, true); chime(true); settle([d]);
     };
     if (reduce) { done(); return; }
     const top = y / 10, tilt = (d.slot % 2 ? 1 : -1) * 9;
@@ -968,8 +1046,35 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   btn.addEventListener("click", draw);
   document.addEventListener("keydown", e => {
     if (wowClose && (e.code === "Space" || e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); wowClose(); return; }
-    if ((e.code === "Space" || e.key === "Enter") && !/INPUT|BUTTON|SUMMARY|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); draw(); }
+    if (!$("list").hidden) { if (e.key === "Escape") { e.preventDefault(); closeList(); } return; }
+    if ((e.code === "Space" || e.key === "Enter") && !/INPUT|BUTTON|SUMMARY|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); draw(); }
   });
+
+  $("batchIn").onchange = e => { state.batch = parseInt(e.target.value, 10) || 1; save(); e.target.blur(); };
+
+  // ---------- Winners list ----------
+  function listText() {
+    const balls = state.drawn.filter(d => !isGift(d)).map(d => d.n).sort((a, b) => a - b), gifts = state.drawn.filter(isGift).map(d => d.n);
+    return (gifts.length ? "Regals especials (per ordre de sortida): " + gifts.join(", ") + "\n" : "") + "Boles (de menor a major): " + balls.join(", ");
+  }
+  function openList() {
+    const order = new Map(state.drawn.map((d, i) => [d.n, i + 1]));
+    const balls = state.drawn.filter(d => !isGift(d)).map(d => d.n).sort((a, b) => a - b), gifts = state.drawn.filter(isGift).map(d => d.n);
+    const cell = n => `<span>${n}<i>#${order.get(n)}</i></span>`;
+    $("listCount").textContent = state.drawn.length ? `${state.drawn.length} de ${totalPrizes()}` : "";
+    $("listBody").innerHTML = !state.drawn.length ? '<p class="empty-note">Encara no ha sortit cap número.</p>'
+      : (gifts.length ? `<section class="list-sec gifts"><h3>★ Regals especials · per ordre de sortida</h3><div class="list-grid">${gifts.map(cell).join("")}</div></section>` : "")
+      + (balls.length ? `<section class="list-sec" style="margin-top:22px"><h3>Boles · de menor a major</h3><div class="list-grid">${balls.map(cell).join("")}</div></section>` : "");
+    $("listCopy").textContent = "Copia la llista"; $("listCopy").hidden = !state.drawn.length;
+    $("list").hidden = false; $("listClose").focus();
+  }
+  function closeList() { $("list").hidden = true; $("listBtn").focus(); }
+  $("listBtn").onclick = openList; $("listClose").onclick = closeList;
+  $("list").addEventListener("click", e => { if (e.target === $("list")) closeList(); });
+  $("listCopy").onclick = () => {
+    const ok = () => { $("listCopy").textContent = "Copiada"; }, ko = () => { $("listCopy").textContent = "No s'ha pogut copiar"; };
+    try { navigator.clipboard.writeText(listText()).then(ok, ko); } catch (e) { ko(); }
+  };
 
   // ---------- Reset ----------
   const resetArea = $("resetArea");
@@ -977,7 +1082,7 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     resetArea.innerHTML = '<button class="ghost danger" id="resetBtn" type="button">Reinicia el sorteig</button>';
     $("resetBtn").onclick = () => {
       resetArea.innerHTML = '<span class="confirm">Esborrar tots els números? <button class="ghost danger" id="yes" type="button">Sí, reinicia</button><button class="ghost" id="no" type="button">Cancel·la</button></span>';
-      $("yes").onclick = () => { state.drawn = []; save(); renderBalls(); renderPanel(); showReset(); };
+      $("yes").onclick = () => { lastK = 1; state.drawn = []; save(); renderBalls(); renderPanel(); showReset(); };
       $("no").onclick = showReset;
     };
   }
@@ -985,12 +1090,22 @@ details.panel summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 
   // ---------- Settings ----------
   $("applyBtn").onclick = () => {
+    if (busy) return;
     const a = parseInt($("minIn").value, 10), b = parseInt($("maxIn").value, 10), note = $("setNote");
     const pz = parseInt($("prizesIn").value, 10), sp = parseInt($("specialIn").value, 10);
     if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b <= a || b - a > 99999) { note.textContent = "Revisa el rang: «Fins a» ha de ser més gran que «Des de»."; return; }
     const free = b - a + 1 - [...exSet()].filter(k => k >= a && k <= b).length;
     if (!Number.isFinite(pz) || pz < 1 || pz > free) { note.textContent = `Els premis han de ser entre 1 i ${free} (números disponibles).`; return; }
     if (!Number.isFinite(sp) || sp < 0 || sp > 10 || sp > pz) { note.textContent = "Els regals especials han de ser entre 0 i 10, i no més que els premis."; return; }
+    // Mid-raffle: what has already come out must still fit
+    const out = state.drawn.map(d => d.n), g = state.drawn.filter(isGift).length, bl = out.length - g;
+    if (out.length) {
+      const lo = Math.min(...out), hi = Math.max(...out);
+      if (a > lo || b < hi) { note.textContent = `Ja han sortit números entre ${lo} i ${hi}: el rang els ha d'incloure.`; return; }
+      if (pz < out.length) { note.textContent = `Ja han sortit ${out.length} premis: no en pots posar menys.`; return; }
+      if (sp < g) { note.textContent = `Ja han sortit ${g} regals especials: no en pots posar menys.`; return; }
+      if (pz - sp < bl) { note.textContent = `Ja han sortit ${bl} boles: premis menys regals especials no pot ser inferior a ${bl}.`; return; }
+    }
     state.min = a; state.max = b; state.prizes = pz; state.special = sp; save(); renderPanel();
     note.textContent = `Aplicat: ${pz} premis ${del(a)} ${al(b)}; els ${sp} últims són regals especials.`;
   };
